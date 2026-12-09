@@ -166,8 +166,8 @@ export const cards = [
     },
   },
   {
-    slug: 'work',
-    title: 'Work',
+    slug: 'website',
+    title: 'Website',
     area: 'img',
     icon: 'image',
     bg: '#82105a',

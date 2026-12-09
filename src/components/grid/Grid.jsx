@@ -1,16 +1,11 @@
+
 import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import CardArt from './CardArt'
 import { toPlainRect } from '../../lib/layout'
 
-const hoverEase = [0.4, 0, 0.2, 1] // reference tile hover easing
+const hoverEase = [0.4, 0, 0.2, 1]
 
-/**
- * The bento grid. Used twice:
- *  variant="main" → the home grid (intro zooms into it)
- *  variant="menu" → the overlay that opens from a page (tile stays empty; the RailTile flies onto it)
- * `motionProps` are spread on the root so Shell/Intro can drive the zoom.
- */
 const Grid = forwardRef(function Grid(
   { cards, variant = 'main', activeSlug, leavingSlug, onSelect, motionProps, onTileGeometry },
   ref,
@@ -20,9 +15,8 @@ const Grid = forwardRef(function Grid(
   onGeo.current = onTileGeometry
   const [origin, setOrigin] = useState('50% 50%')
   const reduceMotion = useReducedMotion()
-  const hoverTransition = { duration: reduceMotion ? 0 : 0.35, ease: hoverEase }
+  const hoverTransition = { duration: reduceMotion ? 0 : 0.55, ease: hoverEase }
 
-  // offset* ignores transforms → always the un-scaled rect, even in the middle of a zoom
   const measure = useCallback(() => {
     const t = tile.current
     return t ? { left: t.offsetLeft, top: t.offsetTop, width: t.offsetWidth, height: t.offsetHeight } : null
@@ -93,9 +87,10 @@ const Grid = forwardRef(function Grid(
         </motion.a>
       ))}
 
+      {/* Center Adborn logo tile — white background */}
       <div
         ref={tile}
-        className={`relative flex items-center justify-center bg-brand ${variant === 'menu' ? 'invisible' : ''}`}
+        className={`relative flex items-center justify-center bg-white ${variant === 'menu' ? 'invisible' : ''}`}
         style={{ gridArea: 'tile' }}
       >
         {variant === 'main' && (
