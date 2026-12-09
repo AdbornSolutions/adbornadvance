@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+
+/* Defaults only. Real values come from src/data/theme.js (applied in main.jsx). */
+@theme {
+  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+  --color-brand: #0b62fe;
+  --color-brand-soft: #e3ecff;
+  --color-ink: #1b1819;
+  --color-line: #e9ecf4;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ───────────── Bento grid (desktop) ─────────────
+   Columns/rows are fr-ratios measured from the reference, so the layout scales with the window. */
+.portfolio-grid {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  grid-template-columns: 19.5fr 26.5fr 7fr 27fr 20fr;
+  grid-template-rows: 43.5fr 14.5fr 42fr;
+  grid-template-areas:
+    "fw   voice voice logo typo"
+    "fw   color tile  logo motion"
+    "icon color img   img  motion";
+}
+
+@media (max-width: 767px) {
+  .portfolio-grid {
+    gap: 8px;
+    padding: 8px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr 1fr 0.4fr;
+    grid-template-areas:
+      "fw    voice"
+      "logo  typo"
+      "color img"
+      "motion icon"
+      "tile  tile";
+  }
+}
+
+/* ───────────── Cards ───────────── */
+.card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  text-decoration: none;
+  transition:
+    background-color 0.5s cubic-bezier(0.76, 0, 0.24, 1),
+    color 0.5s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.35s ease;
+}
+
+/* current page inside the menu overlay → darker, like the reference */
+.card[data-dim="true"] {
+  background: color-mix(in srgb, var(--bg) 58%, var(--color-ink));
+}
+
+/* card that is NOT the clicked one fades away while the clicked one expands */
+.card[data-leaving="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card:is(:hover, :focus-visible) {
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.card-title {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-size: clamp(18px, 1.7vw, 27px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* illustrations: solid shapes → white outlines on hover */
+.card .solid {
+  transition: fill 0.35s ease, stroke 0.35s ease;
+  stroke: transparent;
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+}
+.card:is(:hover, :focus-visible) .solid {
+  fill: transparent;
+  stroke: #fff;
+}
+.card .line {
+  transition: stroke 0.35s ease, background-color 0.35s ease;
+  vector-effect: non-scaling-stroke;
+}
+.card:is(:hover, :focus-visible) .line {
+  stroke: #fff;
+}
+.card:is(:hover, :focus-visible) .dot {
+  background-color: #fff !important;
+}
+.card .glyph {
+  transition: color 0.35s ease, -webkit-text-stroke-color 0.35s ease;
+  -webkit-text-stroke: 1.3px transparent;
+}
+.card:is(:hover, :focus-visible) .glyph {
+  color: transparent !important;
+  -webkit-text-stroke-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card * {
+    transition-duration: 0.01ms !important;
+  }
+}

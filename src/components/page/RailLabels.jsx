@@ -1,0 +1,20 @@
+import { siteConfig } from '../../data/siteConfig'
+
+/** Vertical labels on the left rail (page title on top, "Get a quote" at the bottom). */
+export default function RailLabels({ title }) {
+  return (
+    <>
+      <span className="fixed left-[18px] top-4 z-20 text-[11px] font-medium tracking-wide text-white mix-blend-difference [writing-mode:vertical-rl]">{title}</span>
+      <a
+        href={`mailto:${siteConfig.email}`}
+        className="fixed bottom-4 left-[14px] z-20 flex items-center gap-2 text-[11px] font-medium tracking-wide text-brand [writing-mode:vertical-rl] [transform:rotate(180deg)]"
+      >
+        <span>{siteConfig.railInfoLabel}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="rotate-90">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6M12 7.5v.5" strokeLinecap="round" />
+        </svg>
+      </a>
+    </>
+  )
+}
