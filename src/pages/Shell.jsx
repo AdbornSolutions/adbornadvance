@@ -9,6 +9,8 @@ import { pageRegistry } from './pageRegistry'
 import CardExpand from '../components/transition/CardExpand'
 import RailTile from '../components/transition/RailTile'
 import { toPlainRect } from '../lib/layout'
+import { uiux } from '../data/graphic'
+import CollabCursor from '../components/cursor/CollabCursor'
 
 const gridZoomTransition = { duration: 1.3, ease: [0.76, 0, 0.24, 1] }
 
@@ -189,7 +191,20 @@ export default function Shell() {
       {!slug && !introDone && <Intro returning={returningToIntro} onZoom={runZoom} onDone={finishIntro} />}
 
       {/* service page */}
-      {card && <ActivePage key={card.slug} card={card} next={next} handoff={!!expand} />}
+      {card && (
+        <>
+          {card.slug === 'graphic-design' ? (
+            <ActivePage key={card.slug} card={card} next={next} handoff={!!expand} />
+          ) : (
+            <div className="contents" data-collab-zone>
+              <ActivePage key={card.slug} card={card} next={next} handoff={!!expand} />
+            </div>
+          )}
+          {card.slug !== 'graphic-design' && (
+            <CollabCursor {...uiux.cursor} labelDark={uiux.cursor.labelDark} labelLight={uiux.cursor.labelLight} />
+          )}
+        </>
+      )}
 
       {/* menu overlay: grid zooms out over the page */}
       <AnimatePresence>
