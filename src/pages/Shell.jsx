@@ -11,6 +11,8 @@ import RailTile from '../components/transition/RailTile'
 import { toPlainRect } from '../lib/layout'
 import { uiux } from '../data/graphic'
 import CollabCursor from '../components/cursor/CollabCursor'
+import SiteFooter from '../components/page/SiteFooter'
+import ScrollNudge from '../components/page/ScrollNudge'
 
 const gridZoomTransition = { duration: 1.3, ease: [0.76, 0, 0.24, 1] }
 
@@ -200,11 +202,14 @@ export default function Shell() {
               <ActivePage key={card.slug} card={card} next={next} handoff={!!expand} />
             </div>
           )}
+          <SiteFooter pages={cards} />
           {card.slug !== 'graphic-design' && (
             <CollabCursor {...uiux.cursor} labelDark={uiux.cursor.labelDark} labelLight={uiux.cursor.labelLight} />
           )}
         </>
       )}
+
+      <ScrollNudge active={!!card && !menuOpen && !expand} />
 
       {/* menu overlay: grid zooms out over the page */}
       <AnimatePresence>

@@ -7,6 +7,7 @@ import { useViewport } from '../../hooks/useViewport'
 import { EASE, EASE_OUT, isMobile, pageTitleMetrics, railSize } from '../../lib/layout'
 
 const LINE = 'rgba(255,255,255,0.13)'
+const CONTACT_EMAIL = 'Hr@adbornsolutions.com'
 
 function VLine({ x, delay, from = 'top' }) {
   return (
@@ -46,12 +47,86 @@ function Chip({ c, i }) {
   )
 }
 
+function BookCallForm({ email }) {
+  const submitRequest = (event) => {
+    event.preventDefault()
+    const values = new FormData(event.currentTarget)
+    const body = [
+      `Name: ${values.get('name')}`,
+      `Email: ${values.get('email')}`,
+      `Phone: ${values.get('phone')}`,
+      `Interested in: ${values.get('service')}`,
+      `Message: ${values.get('message') || 'Not provided'}`,
+    ].join('\n')
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent('Book a call with Adborn')}&body=${encodeURIComponent(body)}`
+  }
+
+  const inputClass = 'w-full border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-white/35 focus:border-[#b8ee22]'
+
+  return (
+    <motion.section
+      className="mt-24 border-t border-white/15 pt-12 md:mt-32 md:pt-16"
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-10%' }}
+      transition={{ duration: 0.8, ease: EASE_OUT }}
+    >
+      <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.18em] text-white/50">Let’s talk</p>
+      <h2 className="mb-10 text-3xl font-semibold tracking-[-0.03em] md:text-5xl">Book a Call</h2>
+      <form onSubmit={submitRequest} className="grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
+        <label className="grid gap-2 text-sm text-white/70">
+          Name
+          <input className={inputClass} name="name" autoComplete="name" placeholder="Your name" required />
+        </label>
+        <label className="grid gap-2 text-sm text-white/70">
+          Email
+          <input className={inputClass} name="email" type="email" autoComplete="email" placeholder="you@company.com" required />
+        </label>
+        <label className="grid gap-2 text-sm text-white/70">
+          Phone
+          <input className={inputClass} name="phone" type="tel" autoComplete="tel" placeholder="Your phone number" required />
+        </label>
+        <label className="grid gap-2 text-sm text-white/70">
+          Interested in
+          <select className={inputClass} name="service" defaultValue="" required>
+            <option className="bg-[#1b1819]" value="" disabled>Select a service</option>
+            <option className="bg-[#1b1819]">UI/UX Design</option>
+            <option className="bg-[#1b1819]">Website</option>
+            <option className="bg-[#1b1819]">Graphic Design</option>
+            <option className="bg-[#1b1819]">Video Editing</option>
+            <option className="bg-[#1b1819]">SEO</option>
+            <option className="bg-[#1b1819]">Meta Ads</option>
+            <option className="bg-[#1b1819]">Other</option>
+          </select>
+        </label>
+        <label className="grid gap-2 text-sm text-white/70 md:col-span-2">
+          How can we help?
+          <textarea className={`${inputClass} min-h-32 resize-y`} name="message" placeholder="Tell us a little about your project" />
+        </label>
+        <div className="flex flex-col items-start gap-3 md:col-span-2">
+          <button type="submit" className="bg-[#b8ee22] px-6 py-3 text-sm font-semibold text-[#1b1819] transition-transform hover:scale-[1.03] active:scale-[0.98]">
+            Request a Call <span aria-hidden="true">↗</span>
+          </button>
+          <span className="text-xs text-white/40">Your email app will open with your request ready to send.</span>
+        </div>
+      </form>
+    </motion.section>
+  )
+}
+
 export default function ServicePage({ card, next, handoff }) {
   const { w, h } = useViewport()
   const mobile = isMobile(w)
   const t = pageTitleMetrics(w, h)
   const rail = railSize(w)
   const p = card.page
+  const isContact = card.slug === 'contact'
+  const contactCards = [
+    { title: 'Email', tag: 'Write to us', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, icon: '/images/contact/email.png', color: '#ed3b4a' },
+    { title: 'Call', tag: 'Talk to us', value: '+91-7488 049 134', href: 'tel:+917488049134', icon: '/images/contact/call.png', color: '#eb4fac' },
+    { title: 'Website', tag: 'Visit us online', value: 'adbornsolutions.com', href: 'https://adbornsolutions.com/', icon: '/images/contact/website.png', color: '#7597d6' },
+  ]
+  const projects = isContact ? contactCards : p.projects
   const sq = mobile ? '26vw' : 'min(12vw, 21vh)'
 
   useLayoutEffect(() => {
@@ -126,7 +201,7 @@ export default function ServicePage({ card, next, handoff }) {
         </motion.div>
 
         <div className="mt-14 grid gap-4 md:grid-cols-3">
-          {p.projects.map((pr, i) => (
+          {projects.map((pr, i) => (
             <motion.figure
               key={pr.title}
               className="m-0"
@@ -135,9 +210,19 @@ export default function ServicePage({ card, next, handoff }) {
               viewport={{ once: true, margin: '-8%' }}
               transition={{ duration: 0.8, delay: i * 0.1, ease: EASE_OUT }}
             >
-              <div className="relative aspect-[4/5] overflow-hidden" style={{ background: p.chips[i % p.chips.length].bg }}>
-                <span className="absolute left-1/2 top-1/2 h-[34%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: p.chips[i % p.chips.length].dot }} />
-                <img src={pr.img} alt={pr.title} loading="lazy" onError={(e) => (e.currentTarget.style.display = 'none')} className="absolute inset-0 h-full w-full object-cover" />
+              <div className="relative aspect-[4/5] overflow-hidden" style={{ background: isContact ? pr.color : p.chips[i % p.chips.length].bg }}>
+                {isContact ? (
+                  <a href={pr.href} target={pr.title === 'Website' ? '_blank' : undefined} rel="noreferrer" className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-5 text-center text-white transition-transform duration-500 hover:scale-[1.03]">
+                    <img src={pr.icon} alt="" aria-hidden="true" loading="lazy" className="h-[58%] w-[78%] max-w-[360px] object-contain" />
+                    <span className="text-lg font-semibold md:text-2xl">{pr.value}</span>
+                    <span className="text-sm text-white/70">{pr.tag}</span>
+                  </a>
+                ) : (
+                  <>
+                    <span className="absolute left-1/2 top-1/2 h-[34%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: p.chips[i % p.chips.length].dot }} />
+                    <img src={pr.img} alt={pr.title} loading="lazy" onError={(e) => (e.currentTarget.style.display = 'none')} className="absolute inset-0 h-full w-full object-cover" />
+                  </>
+                )}
               </div>
               <figcaption className="mt-3 flex items-baseline justify-between text-sm">
                 <span className="font-semibold">{pr.title}</span>
@@ -146,6 +231,8 @@ export default function ServicePage({ card, next, handoff }) {
             </motion.figure>
           ))}
         </div>
+
+        {isContact && <BookCallForm email={CONTACT_EMAIL} />}
       </section>
 
       {/* ───────── next page ───────── */}

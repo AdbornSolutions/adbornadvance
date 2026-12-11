@@ -54,7 +54,7 @@ export const cards = [
     title: 'Video Editing',
     area: 'voice',
     icon: 'play',
-    bg: '#f5d64f',
+    bg: '#ffda45',
     fg: '#4a3200',
     art: ['#6b4600', '#6b4600'],
     page: {
@@ -83,7 +83,7 @@ export const cards = [
     title: 'Graphic Design',
     area: 'logo',
     icon: 'mark',
-    bg: '#4de0ee',
+    bg: '#4df0ff',
     fg: '#0a5560',
     art: ['#0a6a72', '#0a6a72'],
     page: {
@@ -112,12 +112,12 @@ export const cards = [
     title: 'SEO',
     area: 'typo',
     icon: 'type',
-    bg: '#ee4a24',
-    fg: '#6d1200',
-    art: ['#7a1300', '#7a1300'],
+    bg: '#f80303',
+    fg: '#541203',
+    art: ['#731707', '#7a1300'],
     page: {
       chips: [
-        { bg: '#6d1200', dot: '#ee4a24' },
+        { bg: '#f80303', dot: '#ee4a24' },
         { bg: '#27344f', dot: '#c9d3ea' },
         { bg: '#14573a', dot: '#b8ee22' },
         { bg: '#8a2a63', dot: '#f4a3b8' },

@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: 'Adborn Solutions',
   email: 'hello@adborn.com',
-  railInfoLabel: 'Get a quote', // bottom-left vertical label on every page
+  railInfoLabel: 'Home', // bottom-left vertical route on every service page
 
   intro: {
     headline: 'At Adborn, our creative work helps brands show up with identity.',

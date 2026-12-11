@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react'
 import RailLabels from '../page/RailLabels'
 import ScrollProgress from '../page/ScrollProgress'
-import Cta from './Cta'
+
 import Hero from './Hero'
 import Projects from './Projects'
 import Services from './Services'
@@ -27,7 +27,7 @@ export default function SeoPage({ card, handoff }) {
       <Services />
       <Projects />
       <Tools />
-      <Cta />
+     
     </main>
   )
 }

@@ -78,6 +78,4 @@ export const uiux = {
       { label: 'Product', color: '#166a45', images: [tab('product-1.jpg'), tab('product-2.jpg')] },
     ],
   },
-
-  footerLinks: ['Terms of Service', 'Privacy Policy', 'Contact', 'Instagram', 'LinkedIn', 'Cookies preferences'],
 }
