@@ -1,88 +1,157 @@
-import { useRef, useState } from 'react'
-import { AnimatePresence, motion  } from 'framer-motion'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useInView } from 'framer-motion'
 import { EASE_OUT } from '../../lib/layout'
+import { useViewport } from '../../hooks/useViewport'
 import { ABOUT_FAQ as F } from '../../data/aboutContent'
 import { siteConfig } from '../../data/siteConfig'
+import GridLines from '../graphic/GridLines'
 
 /*
- * About – FAQ (reference: "Good to know" accordion). Same black + lime theme as the rest of the About page.
- * Left: label, big heading, text, button, two little dots that chase your mouse.
- * Right: numbered questions, one open at a time (+ turns into ×), row lights up on hover.
- * Everything: src/data/aboutContent.js → ABOUT_FAQ.
+ * About – FAQ, chat style (reference: "Things you might ask").
+ * Questions are pills; the open one shrinks to its text, outlined, and its answer drops in as a chat bubble below it.
+ * A round badge with a triangle sits next to the bubble (where the reference has a number).
+ * Left side is sticky: big heading + your illustration (public/about/faq-illustration.png).
+ * Colours: C below.  Triangle direction: TRI_DEG (0 = up, 90 = right).
  */
 const FONT = { fontFamily: 'Anton, "Bebas Neue", Impact, "Arial Narrow", sans-serif' }
-const LIME = '#c7f03a'
+const C = { bg: '#f6ebe6', pill: '#efe3d9', pillOpen: '#f1dfda', accent: '#ef4303', ink: '#1d1a18', mute: '#6a625e', line: '#d9c9c2' }
+const TRI_DEG = 90
+const PILL = '14px 999px 999px 0px'
 
-function Row({ it, n, open, onToggle, delay }) {
+function Triangle() {
   return (
-    <motion.div className="relative border-b border-white/15" initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 'some' }} transition={{ duration: 0.8, ease: EASE_OUT, delay }}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="group relative flex w-full items-center gap-[clamp(14px,1.6vw,28px)] py-[clamp(18px,2.3vw,32px)] text-left outline-none">
-        {/* hover fill that sweeps in from the left */}
-        <span className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-white/[0.04] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100" />
-        <span className="relative w-6 shrink-0 font-mono text-[clamp(10px,0.8vw,12px)] tabular-nums transition-colors duration-300" style={{ color: open ? LIME : 'rgba(255,255,255,0.4)' }}>
-          {String(n).padStart(2, '0')}
-        </span>
-        <span className="relative flex-1 text-[clamp(17px,1.85vw,30px)] font-medium leading-tight text-white transition-transform duration-500 ease-out group-hover:translate-x-1">{it.q}</span>
-        <motion.span className="relative grid h-[clamp(30px,2.4vw,38px)] w-[clamp(30px,2.4vw,38px)] shrink-0 place-items-center text-[clamp(16px,1.3vw,20px)] font-medium leading-none" animate={{ backgroundColor: open ? LIME : 'rgba(255,255,255,0.1)', color: open ? '#0b0b0b' : '#ffffff' }} transition={{ duration: 0.4, ease: EASE_OUT }} aria-hidden>
-          <motion.span className="block" animate={{ rotate: open ? 135 : 0 }} transition={{ duration: 0.45, ease: EASE_OUT }}>
-            +
-          </motion.span>
-        </motion.span>
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div key="a" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }} className="overflow-hidden">
-            <p className="max-w-[44rem] pb-[clamp(18px,2.3vw,32px)] pl-[calc(24px+clamp(14px,1.6vw,28px))] pr-[clamp(48px,5vw,80px)] text-[clamp(13px,1.05vw,17px)] leading-relaxed text-white/60">{it.a}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    <svg viewBox="0 0 24 24" className="h-[42%] w-[42%]" style={{ transform: `rotate(${TRI_DEG}deg)` }} aria-hidden>
+      <path d="M12 3.2 L21.2 19.6 Q21.9 21 20.3 21 L3.7 21 Q2.1 21 2.8 19.6 Z" fill="#fff" />
+    </svg>
   )
 }
 
-/* two little dots that follow the mouse inside the left column (and float quietly when it is away) */
+function Row({ it, open, onToggle, listW, pad, i }) {
+  const probe = useRef(null)
+  const [nat, setNat] = useState(0)
+  useLayoutEffect(() => {
+    const el = probe.current
+    if (!el) return undefined
+    const set = () => setNat(Math.ceil(el.getBoundingClientRect().width))
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const full = listW || '100%'
+  const shrunk = nat ? Math.min(nat + pad * 2 + 8, listW || 9999) : full
 
+  return (
+    <motion.li className="relative list-none" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 'some' }} transition={{ duration: 0.7, ease: EASE_OUT, delay: Math.min(i, 6) * 0.05 }}>
+      <motion.button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="group relative block h-[clamp(46px,3.8vw,56px)] max-w-full overflow-hidden text-left outline-none"
+        style={{ borderRadius: PILL, border: '1px solid transparent', paddingInline: pad }}
+        initial={false}
+        animate={{ width: open ? shrunk : full, backgroundColor: open ? C.pillOpen : C.pill, borderColor: open ? C.accent : 'rgba(239,67,3,0)' }}
+        transition={{ duration: 0.55, ease: EASE_OUT }}
+        whileHover={{ backgroundColor: open ? C.pillOpen : '#ead9ce' }}
+      >
+        <span className="flex h-full items-center whitespace-nowrap text-[clamp(13px,1.15vw,17px)] font-medium" style={{ color: C.ink }}>
+          <span>{it.q}</span>
+        </span>
+        <span ref={probe} aria-hidden className="invisible absolute left-0 top-0 whitespace-nowrap text-[clamp(13px,1.15vw,17px)] font-medium">
+          {it.q}
+        </span>
+      </motion.button>
 
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div key="a" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.55, ease: EASE_OUT }} className="overflow-hidden">
+            <div className="relative ml-[22%] mr-[8%] mt-[clamp(10px,1vw,16px)] mb-[2px] max-md:ml-[8%] max-md:mr-0">
+              <motion.div className="border px-[clamp(18px,2.1vw,34px)] py-[clamp(16px,1.7vw,26px)]" style={{ borderColor: C.line, borderRadius: '30px 30px 30px 0', background: 'rgba(255,255,255,0.28)' }} initial={{ y: -10 }} animate={{ y: 0 }} transition={{ duration: 0.55, ease: EASE_OUT }}>
+                <motion.p className="text-[clamp(13px,1.1vw,17px)] leading-[1.45]" style={{ color: C.mute }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, delay: 0.18 }}>
+                  {it.a}
+                </motion.p>
+              </motion.div>
+              {/* badge with a triangle (instead of a number) */}
+              <motion.span className="absolute grid h-[clamp(40px,3.6vw,54px)] w-[clamp(40px,3.6vw,54px)] place-items-center rounded-full max-md:-bottom-4 max-md:-right-2 md:-bottom-1 md:left-[calc(100%+10px)]" style={{ background: C.accent }} initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.25 }} aria-hidden>
+                <Triangle />
+              </motion.span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.li>
+  )
+}
+
+/* default doodle (only shown while public/about/faq-illustration.png is missing): a sleepy triangle */
+function Sleepy() {
+  return (
+    <svg viewBox="0 0 600 380" className="h-full w-full" fill="none" stroke="#000" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M20 372 Q300 340 585 372" />
+      <path d="M300 70 L470 330 Q480 346 460 346 L140 346 Q120 346 130 330 Z" fill={C.accent} />
+      <path d="M232 238 q16 14 32 0" />
+      <path d="M338 238 q16 14 32 0" />
+      <path d="M284 270 q16 10 32 0" strokeWidth="6" />
+      <path d="M382 130 l30 0 l-30 34 l32 0" strokeWidth="8" />
+      <path d="M430 88 l22 0 l-22 26 l24 0" strokeWidth="7" />
+      <path d="M468 52 l16 0 l-16 20 l18 0" strokeWidth="6" />
+    </svg>
+  )
+}
 
 export default function Faq() {
   const [open, setOpen] = useState(0)
-  const box = useRef(null)
-  const words = F.heading
+  const sec = useRef(null)
+  const list = useRef(null)
+  const [listW, setListW] = useState(0)
+  const [imgOk, setImgOk] = useState(true)
+  const { w } = useViewport()
+  const mobile = w < 768
+  const pad = mobile ? 20 : 33
+  const inView = useInView(sec, { once: true, amount: 'some' })
+
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return undefined
+    const set = () => setListW(el.offsetWidth)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   return (
-    <section data-cursor-theme="dark" className="relative z-10 bg-[#0b0b0b] px-[calc(64px+3vw)] py-[clamp(72px,12vh,140px)] max-md:px-[calc(44px+4vw)]">
-      <span className="absolute inset-x-0 top-0 h-px bg-white/10" />
-      <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[6vw] max-md:grid-cols-1 max-md:gap-10">
-        {/* left */}
-        <div ref={box} className="relative min-h-[min(72vh,560px)] max-md:min-h-0">
-          <motion.p className="font-mono text-[clamp(10px,0.85vw,13px)] font-bold uppercase tracking-[0.16em] text-white" initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE_OUT }}>
-            {F.label}
-          </motion.p>
-          <h2 className="mt-[clamp(14px,2vw,28px)] uppercase leading-[0.92] text-white" style={{ ...FONT, fontSize: 'clamp(52px,7vw,128px)' }}>
-            {words.map((line, li) => (
-              <span key={li} className="block overflow-hidden pb-[0.04em]">
-                <motion.span className="block" style={{ color: li === words.length - 1 ? 'rgba(255,255,255,0.32)' : '#fff' }} initial={{ y: '105%' }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1, ease: EASE_OUT, delay: 0.1 + li * 0.12 }}>
-                  {line}
+    <section ref={sec} data-cursor-theme="light" className="relative z-10 pb-[clamp(60px,8vw,140px)] pr-[3vw] pt-[clamp(28px,3vw,52px)] max-md:px-[calc(44px+4vw)] max-md:pr-[4vw] md:pl-[64px]" style={{ background: C.bg }}>
+      <GridLines theme="light" v={[64, '9.2vw', '37.3vw', '63vw', '91vw']} h={['12vh', '50vh', '88vh']} />
+      <div className="relative z-[1] grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[2vw] max-md:grid-cols-1 max-md:gap-8">
+        {/* left: heading + illustration (sticky on desktop) */}
+        <div className="relative md:sticky md:top-0 md:h-screen md:-mt-[clamp(28px,3vw,52px)] md:pt-[clamp(28px,3vw,52px)]">
+          <h2 className="pl-[3vw] uppercase leading-[0.9] max-md:pl-0" style={{ ...FONT, fontSize: 'clamp(54px,6.4vw,118px)', color: '#000' }}>
+            {F.heading.map((l, k) => (
+              <span key={k} className="block overflow-hidden pb-[0.04em]">
+                <motion.span className="block" initial={{ y: '105%' }} animate={{ y: inView ? 0 : '105%' }} transition={{ duration: 1, ease: EASE_OUT, delay: 0.08 + k * 0.12 }}>
+                  {l}
                 </motion.span>
               </span>
             ))}
           </h2>
-          <motion.p className="mt-[clamp(16px,2vw,28px)] max-w-[22rem] text-[clamp(13px,1.05vw,17px)] leading-relaxed text-white/50" initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.3 }}>
-            {F.text}
-          </motion.p>
-          <motion.a href={`mailto:${siteConfig.email}`} className="group mt-[clamp(20px,2.4vw,34px)] inline-flex items-center gap-3 px-[clamp(20px,1.8vw,30px)] py-[clamp(13px,1.2vw,19px)] text-[clamp(12px,0.95vw,15px)] font-semibold text-black outline-none" style={{ background: LIME }} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.4 }} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-            {F.button.label}
-            <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-          </motion.a>
-         
+          <motion.div className="absolute bottom-0 left-[1vw] w-[min(40vw,600px)] max-md:hidden" style={{ aspectRatio: '600 / 380' }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: inView ? 1 : 0, y: inView ? 0 : 40 }} transition={{ duration: 1, ease: EASE_OUT, delay: 0.4 }}>
+            {imgOk ? <img src={F.illustration} alt="" draggable={false} onError={() => setImgOk(false)} className="h-full w-full object-contain object-bottom" /> : <Sleepy />}
+          </motion.div>
         </div>
 
-        {/* right */}
-        <div className="border-t border-white/15">
+        {/* right: chat list */}
+        <ul ref={list} className="m-0 flex flex-col gap-[clamp(10px,1.1vw,16px)] p-0">
           {F.items.map((it, i) => (
-            <Row key={it.q} it={it} n={i + 1} open={open === i} onToggle={() => setOpen((o) => (o === i ? -1 : i))} delay={i * 0.07} />
+            <Row key={it.q} it={it} i={i} open={open === i} onToggle={() => setOpen((o) => (o === i ? -1 : i))} listW={listW} pad={pad} />
           ))}
-        </div>
+          <motion.li className="list-none" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE_OUT }}>
+            <a href={`mailto:${siteConfig.email}`} className="group inline-flex h-[clamp(46px,3.8vw,56px)] items-center gap-3 bg-black text-[clamp(13px,1.15vw,17px)] font-medium text-white outline-none transition-colors duration-300 hover:bg-[#ef4303]" style={{ borderRadius: PILL, paddingInline: pad }}>
+              {F.more.label}
+              <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+            </a>
+          </motion.li>
+        </ul>
       </div>
     </section>
   )

@@ -26,7 +26,12 @@ function Pager({ views, i, set }) {
     <div className="absolute right-[9vw] top-1/2 z-[2] flex -translate-y-1/2 flex-col gap-[0.5vw] rounded-[1.1vw] bg-white p-[0.55vw] shadow-[0_10px_30px_rgba(0,0,0,0.35)] max-md:right-[4vw] max-md:top-[auto] max-md:bottom-[18vh] max-md:translate-y-0 max-md:gap-1 max-md:rounded-xl max-md:p-1.5">
       {views.map((v, k) => (
         <button key={v.key} onClick={() => set(k, true)} className={`grid place-items-center rounded-[0.7vw] border px-[0.8vw] py-[1.4vw] text-[clamp(9px,0.75vw,12px)] font-bold transition-colors max-md:rounded-lg max-md:px-3 max-md:py-3 ${k === i ? 'border-brand bg-brand text-white' : 'border-[#e3e6ee] bg-[#f4f5f8] text-brand hover:bg-[#dbe6fb]'}`} style={{ minWidth: 'clamp(54px,5.2vw,86px)' }}>
-          <span className={`rounded-full border px-[0.6vw] py-[0.18vw] ${k === i ? 'border-white/80' : 'border-brand'}`}>{v.label}</span>
+          <span
+            className={`rounded-full border px-[0.6vw] py-[0.18vw] ${k === i ? 'border-white/80' : 'border-[#53627c]'}`}
+            style={{ color: k === i ? '#fff' : '#26334f' }}
+          >
+            {v.label}
+          </span>
         </button>
       ))}
     </div>

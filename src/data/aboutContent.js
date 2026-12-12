@@ -36,16 +36,17 @@ export const ABOUT_SERVICES = {
 /* ---------- Section 3: FAQ ----------
    items: q = sawaal, a = jawab (apne hisaab se edit karo).  button.href = mail (siteConfig.email se bhi ban sakta hai, FAQ.jsx dekho) */
 export const ABOUT_FAQ = {
-  label: "Questions",
-  heading: ["Good to", "know."],
-  text: "Anything else? Get in touch, we’re happy to help.",
-  button: { label: "Reach us" },
+  heading: ["Things you", "might ask"],
+  illustration: "/images/about/faq-illustration.png",
+  more: { label: "Still curious? Reach us" },
   items: [
     { q: "What does Adborn Solutions do?", a: "We are a digital studio. We design interfaces (UI/UX), edit videos, create graphics, run Meta ads, do SEO and build websites, everything a brand needs to look good and grow online." },
     { q: "Can I hire you for just one service?", a: "Yes. Pick a single service or combine a few. Many clients start with a website and add ads or SEO later." },
     { q: "How does a project start?", a: "Tell us about your business by email or the contact form. We understand your goals first, then share a clear plan and timeline before any work begins." },
     { q: "Do you work with small businesses?", a: "Yes, from local shops to growing companies in e-commerce, services, healthcare and more. A few of them are on our Work page." },
+    { q: "What if I don't like the first design?", a: "Tell us what is not working. Revisions are part of the process, and we keep refining until it feels right." },
     { q: "Will I see progress while you work?", a: "Yes. We share work in stages so you can give feedback early, and revisions are part of the process, not an extra surprise." },
+    { q: "Where are you based?", a: "We are based in Nagpur, and we are happy to work with clients remotely too." },
     { q: "Do you help after launch?", a: "Yes. We can look after updates, fixes, ads and SEO once you are live, so your website keeps performing." },
   ],
 };
@@ -109,7 +110,7 @@ export const ABOUT_REVIEWS = {
     {
       tag: "Performance Marketing & SEO",
       lead: "I hired Adborn Solutions to handle my social media accounts and the results were impressive, from higher engagement to a noticeable boost in followers.",
-      text: "Their team was responsive, explained every step of their strategy, and delivered content that truly reflected my brand’s voice. I felt supported throughout the whole process and never had to chase them for updates. If you need reliable digital marketing services in Nagpur, I highly recommend Adborn Solutions.",
+      text: "Their team was responsive, explained every step of their strategy, and delivered content that truly reflected my brand’s voice. If you need reliable digital marketing services in Nagpur, I highly recommend Adborn Solutions.",
       name: "Mrunal Khedkar",
     },
     {

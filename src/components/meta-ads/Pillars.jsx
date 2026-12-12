@@ -38,7 +38,18 @@ export default function Pillars() {
           </h2>
           <div className="mt-[4vh] flex gap-[0.4vw]">
             {PILLARS.map((x, i) => (
-              <button key={x.word} onClick={() => setA(i)} className={`grid h-[clamp(20px,1.8vw,28px)] w-[clamp(20px,1.8vw,28px)] place-items-center rounded-full text-[clamp(9px,0.75vw,12px)] font-bold transition-colors ${i === a ? 'bg-ink text-white' : 'bg-[#dcdad6] text-[#6b6862]'}`}>
+              <button
+                key={x.word}
+                onClick={() => setA(i)}
+                aria-label={`${i + 1}: ${x.word}`}
+                aria-current={i === a ? 'step' : undefined}
+                className="grid h-[clamp(24px,1.9vw,30px)] w-[clamp(24px,1.9vw,30px)] place-items-center rounded-full border text-[clamp(10px,0.8vw,13px)] font-bold transition-colors"
+                style={{
+                  backgroundColor: i === a ? '#1b1819' : '#fff',
+                  borderColor: i === a ? '#1b1819' : '#5f5c58',
+                  color: i === a ? '#fff' : '#1b1819',
+                }}
+              >
                 {i + 1}
               </button>
             ))}

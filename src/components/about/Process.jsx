@@ -4,6 +4,7 @@ import { EASE_OUT } from '../../lib/layout'
 import { useViewport } from '../../hooks/useViewport'
 import { ABOUT_PROCESS as P } from '../../data/aboutContent'
 import { DESKTOP, MOBILE, smoothPath } from './processLayout'
+import GridLines from '../graphic/GridLines'
 
 /*
  * About – "The Way" (reference: winding dotted path + glowing head that draws a trail while you scroll).
@@ -13,7 +14,7 @@ import { DESKTOP, MOBILE, smoothPath } from './processLayout'
  */
 const FONT = { fontFamily: 'Anton, "Bebas Neue", Impact, "Arial Narrow", sans-serif' }
 const INK = '#0b0b0b'
-const LIME = '#c7f03a'
+const LIME = '#f59f1f'
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 
 function Step({ node, step, len, headLen, L, mobile }) {
@@ -122,24 +123,29 @@ export default function Process() {
   const paint = (len) => {
     const p = path.current
     if (!p) return
+    const total = geo.current.total
     const pt = p.getPointAtLength(len)
     head.current?.setAttribute('cx', pt.x)
     head.current?.setAttribute('cy', pt.y)
     halo.current?.setAttribute('cx', pt.x)
     halo.current?.setAttribute('cy', pt.y)
-    const off = L.tail - len
-    tailA.current?.setAttribute('stroke-dashoffset', off)
-    tailB.current?.setAttribute('stroke-dashoffset', off)
+    // Reveal the complete trail from the path's start to the moving head.
+    // A fixed dash length made only a short segment follow the head.
+    const revealed = Math.max(0, Math.min(len, total))
+    const dash = `${revealed} ${Math.max(total, 1)}`
+    tailA.current?.setAttribute('stroke-dasharray', dash)
+    tailB.current?.setAttribute('stroke-dasharray', dash)
+    tailA.current?.setAttribute('stroke-dashoffset', 0)
+    tailB.current?.setAttribute('stroke-dashoffset', 0)
   }
   useMotionValueEvent(headLen, 'change', paint)
   useLayoutEffect(() => {
     if (lens) paint(headLen.get())
   }, [lens]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const dash = `${L.tail} ${(lens?.total ?? 5000) * 2}`
-
   return (
     <section ref={sec} data-cursor-theme="light" className="relative z-10 w-full bg-white text-black" style={{ aspectRatio: `${L.vbw} / ${L.vbh}` }}>
+      <GridLines theme="light" v={[64, '9.2vw', '16.4vw', '50.4vw', '83.8vw', '91vw']} h={['12vh', '37vh', '50vh', '88vh']} />
       {/* heading */}
       <div className="absolute left-[calc(64px+3vw)] top-[clamp(36px,5.5vw,96px)] z-[3] max-md:left-[calc(44px+4vw)]">
         <motion.p className="font-mono text-[clamp(10px,0.85vw,13px)] font-bold tracking-wide text-black/50" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE_OUT }}>
@@ -162,8 +168,8 @@ export default function Process() {
         <path ref={path} d={d} stroke="#b9b9b9" strokeWidth={mobile ? 3 : 2.4} strokeDasharray="1 11" strokeLinecap="round" vectorEffect="none" />
         {lens && (
           <>
-            <path ref={tailA} d={d} stroke={LIME} strokeWidth={mobile ? 16 : 14} strokeLinecap="round" strokeDasharray={dash} strokeDashoffset={L.tail} opacity="0.65" filter="url(#pGlow)" />
-            <path ref={tailB} d={d} stroke={INK} strokeWidth={mobile ? 4.5 : 3.6} strokeLinecap="round" strokeDasharray={dash} strokeDashoffset={L.tail} />
+            <path ref={tailA} d={d} stroke={LIME} strokeWidth={mobile ? 16 : 14} strokeLinecap="round" strokeDasharray={`0 ${lens.total}`} strokeDashoffset="0" opacity="0.65" filter="url(#pGlow)" />
+            <path ref={tailB} d={d} stroke={INK} strokeWidth={mobile ? 4.5 : 3.6} strokeLinecap="round" strokeDasharray={`0 ${lens.total}`} strokeDashoffset="0" />
             <circle ref={halo} r={mobile ? 20 : 26} fill={LIME} opacity="0.55" filter="url(#pGlow)" cx={L.pts[0][0]} cy={L.pts[0][1]} />
             <circle ref={head} r={mobile ? 7.5 : 9.5} fill={INK} stroke="#fff" strokeWidth="3" cx={L.pts[0][0]} cy={L.pts[0][1]} />
           </>

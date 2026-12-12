@@ -55,7 +55,7 @@ export default function Clients() {
             {CLIENTS.map((x, i) => (
               <button key={x.id} onClick={() => setT(i)} className={`relative rounded-[0.35vw] px-[1vw] py-[0.45vw] text-[clamp(10px,0.85vw,14px)] font-semibold max-md:rounded-md max-md:px-3 max-md:py-1.5 ${i === t ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
                 {i === t && <motion.span layoutId="clientTab" className="absolute inset-0 rounded-[0.35vw] bg-white max-md:rounded-md" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                <span className="relative">{x.tab}</span>
+                <span className="relative z-10" style={{ color: i === t ? '#1b1819' : 'rgba(255,255,255,0.82)' }}>{x.tab}</span>
               </button>
             ))}
           </div>

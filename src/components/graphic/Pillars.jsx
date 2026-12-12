@@ -45,14 +45,19 @@ export default function Pillars() {
           ))}
         </h2>
 
-        <div className="absolute flex gap-[3px]" style={{ left: '16.4vw', top: '50vh' }}>
+        <div className="absolute flex gap-1.5" style={{ left: '16.4vw', top: '50vh' }}>
           {items.map((it, i) => (
             <button
               key={it.word}
               onClick={() => jump(i)}
-              aria-label={it.word}
-              className="flex h-[1.85vw] min-h-[24px] w-[1.85vw] min-w-[24px] items-center justify-center rounded-full text-[clamp(10px,0.85vw,14px)] font-semibold text-white transition-colors duration-300"
-              style={{ background: i === active ? '#111' : '#b7b7b7' }}
+              aria-label={`${i + 1}: ${it.word}`}
+              aria-current={i === active ? 'step' : undefined}
+              className="flex h-7 min-w-7 items-center justify-center rounded-full border text-[clamp(11px,0.9vw,14px)] font-semibold transition-colors duration-300"
+              style={{
+                background: i === active ? '#111' : '#fff',
+                borderColor: i === active ? '#111' : '#777',
+                color: i === active ? '#fff' : '#222',
+              }}
             >
               {i + 1}
             </button>
