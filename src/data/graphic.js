@@ -47,14 +47,14 @@ export const uiux = {
      collage: left/top (vw), w (vw), ratio (w/h), rot (deg), speed (parallax), z
      thumb  : file-grid thumbnail size (vw) */
   files: [
-    { id: 'dog', name: 'brand-product.png', src: collage('dog.jpg'), kind: 'photo', collage: { left: -1, top: 0, w: 28.3, ratio: 1.15, rot: -10, speed: 1.4, z: 12 }, thumb: { w: 11.3, h: 7.9 } },
-    { id: 'bts', name: 'payal_shoot.jpg', src: collage('bts-film.jpg'), kind: 'photo', collage: { left: 22.2, top: -11, w: 35, ratio: 1.27, rot: 1.5, speed: 0.9, z: 11 }, thumb: { w: 11.3, h: 8 } },
-    { id: 'finance', name: 'CRL-2026.png', src: collage('finance-sheet.png'), kind: 'card', collage: { left: 67.2, top: -6.3, w: 21.4, ratio: 0.91, rot: -5, speed: 1.1, z: 13 }, thumb: { w: 7.8, h: 10.5 } },
-    { id: 'interior', name: 'img2546.jpg', src: collage('interior.jpg'), kind: 'photo', collage: { left: 87, top: -4, w: 16, ratio: 0.66, rot: 10, speed: 0.7, z: 12 }, thumb: { w: 7, h: 9.25 } },
-    { id: 'dessert', name: 'dessert-select.tiff', src: collage('dessert.jpg'), kind: 'photo', collage: { left: 75, top: 19, w: 25, ratio: 1, rot: -8, speed: 1.6, z: 14 }, thumb: { w: 7, h: 9.25 } },
-    { id: 'polaroid', name: 'tokyo-polaroid.jpg', src: collage('polaroid.png'), kind: 'polaroid', collage: { left: 62, top: 36, w: 19, ratio: 1.25, rot: -5, speed: 1.9, z: 15 }, thumb: { w: 10.75, h: 8 } },
-    { id: 'brochure', name: 'Gudipadva-v2.pdf', src: collage('brochure.png'), kind: 'card', collage: { left: 40, top: 46, w: 15, ratio: 0.8, rot: -4, speed: 1.2, z: 13 }, thumb: { w: 8, h: 10 } },
-    { id: 'agreement', name: 'ClientAgreement.pdf', src: collage('agreement.png'), kind: 'card', collage: { left: 8, top: 27, w: 19, ratio: 0.75, rot: -6, speed: 0.8, z: 13 }, thumb: { w: 7, h: 9.25 } },
+    { id: 'dog', name: 'brand-product.png', src: collage('dog.jpg'), kind: 'photo', collage: { left: -2, top: 4, w: 25, ratio: 1.15, rot: -8, speed: 1.4, z: 12 }, thumb: { w: 11.3, h: 7.9 } },
+    { id: 'bts', name: 'payal_shoot.jpg', src: collage('bts-film.jpg'), kind: 'photo', collage: { left: 21, top: -5, w: 31, ratio: 1.27, rot: 2, speed: 0.9, z: 11 }, thumb: { w: 11.3, h: 8 } },
+    { id: 'finance', name: 'CRL-2026.png', src: collage('finance-sheet.png'), kind: 'card', collage: { left: 69, top: -2, w: 18, ratio: 0.91, rot: -4, speed: 1.1, z: 13 }, thumb: { w: 7.8, h: 10.5 } },
+    { id: 'interior', name: 'img2546.jpg', src: collage('interior.jpg'), kind: 'photo', collage: { left: 86, top: 3, w: 13, ratio: 0.66, rot: 6, speed: 0.7, z: 12 }, thumb: { w: 7, h: 9.25 } },
+    { id: 'dessert', name: 'dessert-select.tiff', src: collage('dessert.jpg'), kind: 'photo', collage: { left: 78, top: 34, w: 19, ratio: 1, rot: -5, speed: 1.6, z: 14 }, thumb: { w: 7, h: 9.25 } },
+    { id: 'polaroid', name: 'tokyo-polaroid.jpg', src: collage('polaroid.png'), kind: 'polaroid', collage: { left: 1, top: 55, w: 16, ratio: 1.25, rot: -4, speed: 1.9, z: 15 }, thumb: { w: 10.75, h: 8 } },
+    { id: 'brochure', name: 'Gudipadva-v2.pdf', src: collage('brochure.png'), kind: 'card', collage: { left: 39, top: 65, w: 13, ratio: 0.8, rot: -2, speed: 1.2, z: 13 }, thumb: { w: 8, h: 10 } },
+    { id: 'agreement', name: 'ClientAgreement.pdf', src: collage('agreement.png'), kind: 'card', collage: { left: 63, top: 62, w: 14, ratio: 0.75, rot: -3, speed: 0.8, z: 13 }, thumb: { w: 7, h: 9.25 } },
   ],
 
   /* ───── pillars (scroll se badalte hain) ───── */

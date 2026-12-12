@@ -136,7 +136,7 @@ export default function DrawingPad() {
                 redraw()
               }
             }}
-            className={`flex aspect-square w-full items-center justify-center rounded-[8px] transition-colors duration-200 ${tool === id ? 'bg-black text-white' : 'bg-transparent text-black hover:bg-black/10'}`}
+            className={`flex aspect-square w-full items-center justify-center rounded-[8px] border transition-colors duration-200 ${tool === id ? 'border-[#0b62fe] bg-[#0b62fe] text-white' : 'border-transparent bg-transparent text-[#1b1819] hover:border-[#0b62fe]/30 hover:bg-[#0b62fe]/10'}`}
           >
             {icon}
           </button>

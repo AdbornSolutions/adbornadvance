@@ -34,9 +34,9 @@ export default function Reveal() {
   // Image reveals from left to right as the user scrolls.
   const reveal = useTransform(p, RANGE, [1, 0])
 
-  const clip = useMotionTemplate`
-    inset(0px calc((100% - ${rail}px) * ${reveal}) 0px ${rail}px)
-  `
+ const clip = useMotionTemplate`
+  inset(0px calc(100% * ${reveal}) 0px 0px)
+`
 
   const size = {
     fontSize: 'clamp(26px, 4.3vw, 80px)',
@@ -61,27 +61,28 @@ export default function Reveal() {
 
         {/* Clean photography reveal */}
         <motion.div
-          className="absolute inset-0 z-[2] overflow-hidden"
-          style={{
-            clipPath: clip,
-            WebkitClipPath: clip,
-          }}
-        >
-          <SmartImg
-  src="/uiux/backgrounds/uiux-reveal-bg.png"
-  alt="Adborn creative technology workspace with blue lighting"
-  fit="cover"
-  position="center"
-  className="h-full w-full"
-/>
+  className="absolute inset-y-0 right-0 z-[2] overflow-hidden"
+  style={{
+    left: rail,
+    width: `calc(100% - ${rail}px)`,
+    clipPath: clip,
+    WebkitClipPath: clip,
+  }}
+>
+  <SmartImg
+    src="/uiux/backgrounds/uiux-reveal-bg.png"
+    alt="Adborn UI UX design visual"
+    fit="cover"
+    position="center"
+    className="h-full w-full"
+  />
 
-          {/* White text appears over the revealed image */}
-          <div className={TEXT} style={size}>
-            <h2 className={`${H} text-white`}>
-              {`Clean, conversion-focused websites designed around your brand and built to work on every screen.`}
-            </h2>
-          </div>
-        </motion.div>
+  <div className={TEXT} style={size}>
+    <h2 className={`${H} text-white`}>
+      Clean, conversion-focused websites designed around your brand and built to work on every screen.
+    </h2>
+  </div>
+</motion.div>
       </div>
     </section>
   )
