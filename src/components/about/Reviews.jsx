@@ -114,13 +114,13 @@ export default function Reviews() {
         tabIndex={0}
         onKeyDown={onKey}
         aria-label="Client reviews"
+        onPointerMove={onMove}
+        onPointerEnter={() => setHover(true)}
+        onPointerLeave={() => setHover(false)}
       >
         {/* card stack – click = next */}
         <div
           className="relative h-[min(62vh,540px)] min-h-[470px] w-[min(52vw,800px)] max-md:h-[580px] max-md:w-[calc(100%-40px)]"
-          onPointerMove={onMove}
-          onPointerEnter={() => setHover(true)}
-          onPointerLeave={() => setHover(false)}
           onClick={() => goTo(active + 1)}
           style={{ cursor: 'pointer' }}
         >
@@ -149,13 +149,13 @@ export default function Reviews() {
 
         {/* round cursor with arrow */}
         <motion.span
-          className="pointer-events-none absolute left-0 top-0 z-[300] grid h-[58px] w-[58px] place-items-center rounded-full bg-black text-[22px] text-white max-[1023px]:hidden [@media(hover:none)]:hidden"
+          className="pointer-events-none absolute left-0 top-0 z-[300] grid h-11 min-w-28 place-items-center rounded-full bg-black px-4 font-mono text-[11px] font-bold uppercase tracking-wide text-white max-[1023px]:hidden [@media(hover:none)]:hidden"
           style={{ x: cx, y: cy, translateX: '-50%', translateY: '-50%' }}
           animate={{ scale: hover ? 1 : 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 24 }}
           aria-hidden
         >
-          ↓
+          Click to view
         </motion.span>
       </div>
     </section>
