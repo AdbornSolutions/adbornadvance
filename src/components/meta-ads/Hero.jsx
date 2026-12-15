@@ -81,8 +81,25 @@ function Card({ text, typing, bg, fg, className, style }) {
     >
       <Quote className="h-[clamp(9px,0.85vw,14px)] w-auto shrink-0" />
 
+      {bg === '#14573a' && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute right-[8%] top-[23%] h-[42%] w-[24%] text-[#b8ee22] opacity-75"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M15 78 C28 70 30 54 43 51 C54 48 58 63 69 55 C77 49 75 34 87 24" />
+          <path d="M73 24 L87 24 L87 38" />
+          <path d="M17 30 L20 38 L28 41 L20 44 L17 52 L14 44 L6 41 L14 38 Z" fill="currentColor" stroke="none" />
+        </svg>
+      )}
+
       <p
-        className="mt-[1.1vw] max-w-[95%] font-bold leading-[1.12] tracking-[-0.025em] max-md:mt-3"
+        className="relative z-[1] mt-[1.1vw] max-w-[95%] font-bold leading-[1.12] tracking-[-0.025em] max-md:mt-3"
         style={{ fontSize: 'clamp(14px,1.75vw,30px)' }}
       >
         {text}

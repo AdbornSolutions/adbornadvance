@@ -16,6 +16,13 @@ import { LABELS, SERVICE_LIST } from './content'
 
 const STEP = 85
 const BLUE = '#0b62fe'
+const SEO_IMAGES = [
+  '/images/seo/typeseo.png',
+  '/images/seo/projects/form-function/analytics.webp',
+  '/images/seo/projects/form-function/serp-1.webp',
+  '/images/seo/projects/khandelwal-gift-mart/analytics.webp',
+  '/images/seo/projects/khandelwal-gift-mart/serp-2.webp',
+]
 
 function Corner({ pos }) {
   const size = 'clamp(22px, 2.6vw, 38px)'
@@ -47,29 +54,15 @@ function Bracket({ className = '' }) {
 function Visual({ step, reduceMotion }) {
   if (step === 0) {
     return (
-      <div className="flex items-center gap-[2.4vw] text-brand max-md:gap-4">
-        {SERVICE_LIST.map((s, i) => (
-          <motion.div
-            key={s.title}
-            initial={{
-              opacity: 0,
-              y: reduceMotion ? 0 : 24,
-              scale: reduceMotion ? 1 : 0.8,
-            }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{
-              delay: reduceMotion ? 0 : 0.12 + i * 0.1,
-              duration: 0.65,
-              ease: EASE_OUT,
-            }}
-          >
-            <ServiceIcon
-              name={s.icon}
-              className="h-[clamp(36px,5vw,84px)] w-[clamp(36px,5vw,84px)]"
-            />
-          </motion.div>
-        ))}
-      </div>
+      <motion.img
+        src={SEO_IMAGES[0]}
+        alt="Types of SEO coverage"
+        loading="lazy"
+        className="block h-auto w-auto max-h-[68vh] max-w-[90%] object-contain"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 24, scale: reduceMotion ? 1 : 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.65, ease: EASE_OUT }}
+      />
     )
   }
 
@@ -82,7 +75,7 @@ function Visual({ step, reduceMotion }) {
       <motion.div
         className="absolute rounded-full border border-brand/25"
         style={{
-          width: 'clamp(155px, 20vw, 320px)',
+          width: 'clamp(220px, 31vw, 440px)',
           aspectRatio: '1',
         }}
         initial={{ opacity: 0, scale: 0.75 }}
@@ -94,7 +87,7 @@ function Visual({ step, reduceMotion }) {
       <motion.div
         className="absolute rounded-full border border-dashed border-brand/30"
         style={{
-          width: 'clamp(135px, 17vw, 270px)',
+          width: 'clamp(190px, 27vw, 380px)',
           aspectRatio: '1',
         }}
         initial={{ opacity: 0, rotate: -35, scale: 0.85 }}
@@ -104,10 +97,10 @@ function Visual({ step, reduceMotion }) {
 
       {/* Main icon block */}
       <motion.div
-        className="relative z-[1] grid place-items-center bg-brand text-white shadow-[0_20px_55px_rgba(11,98,254,0.2)]"
+        className="relative z-[1] grid place-items-center overflow-hidden border border-white bg-white shadow-[0_20px_55px_rgba(11,98,254,0.2)]"
         style={{
-          width: 'clamp(110px,14vw,230px)',
-          height: 'clamp(110px,14vw,230px)',
+          width: 'clamp(220px,30vw,430px)',
+          height: 'clamp(190px,27vw,390px)',
         }}
         initial={{
           opacity: 0,
@@ -124,10 +117,7 @@ function Visual({ step, reduceMotion }) {
           ease: EASE_OUT,
         }}
       >
-        <ServiceIcon
-          name={s.icon}
-          className="h-[58%] w-[58%]"
-        />
+        <img src={SEO_IMAGES[step]} alt={`${s.title} SEO example`} loading="lazy" className="h-full w-full object-contain p-2" />
       </motion.div>
 
       {/* Annotation */}
@@ -296,30 +286,13 @@ export default function Services() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={step}
-                  initial={{
-                    opacity: 0,
-                    y: reduceMotion ? 0 : 22,
-                    scale: reduceMotion ? 1 : 0.96,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: reduceMotion ? 0 : -18,
-                    scale: reduceMotion ? 1 : 0.98,
-                  }}
-                  transition={{
-                    duration: 0.55,
-                    ease: EASE_OUT,
-                  }}
+                  className="grid h-full w-full place-items-center"
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : 22, scale: reduceMotion ? 1 : 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: reduceMotion ? 0 : -18, scale: reduceMotion ? 1 : 0.98 }}
+                  transition={{ duration: 0.55, ease: EASE_OUT }}
                 >
-                  <Visual
-                    step={step}
-                    reduceMotion={reduceMotion}
-                  />
+                  <Visual step={step} reduceMotion={reduceMotion} />
                 </motion.div>
               </AnimatePresence>
             </div>

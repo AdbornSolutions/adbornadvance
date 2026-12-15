@@ -21,7 +21,7 @@ export default function StrategyTabs() {
     <section className="relative isolate overflow-hidden bg-ink py-[clamp(76px,11vh,150px)] text-white">
       <GridLines theme="dark" v={[64, '16.4vw', '50vw', '84.2vw']} h={['8vh', '48vh', '92vh']} />
 
-      <div className="relative z-[1] ml-[16.4vw] mr-[15.8vw] max-md:ml-[calc(44px+5vw)] max-md:mr-[5vw]">
+      <div className="relative z-[1] ml-[16.4vw] mr-[15.8vw] max-md:ml-[calc(44px+5vw)] max-md:mr-[4vw]">
         <motion.h2
           className="max-w-[19ch] font-bold leading-[1.03] tracking-[-0.035em]"
           style={{ fontSize: 'clamp(30px, 4.1vw, 68px)' }}
@@ -33,7 +33,7 @@ export default function StrategyTabs() {
           {lines.map((line) => <span key={line} className="block">{line}</span>)}
         </motion.h2>
 
-        <div className="mt-12 md:mt-16" role="tablist" aria-label="Graphic design categories">
+        <div className="mt-8 md:mt-16" role="tablist" aria-label="Graphic design categories">
           <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 border-b border-white/30">
             <div className="flex min-w-0 flex-1">
               {tabs.map((item, i) => (
@@ -88,7 +88,7 @@ export default function StrategyTabs() {
             animate={{ backgroundColor: cur.color }}
             transition={{ duration: 0.45, ease: EASE_OUT }}
           >
-            <div className="relative aspect-[1.7] w-full overflow-hidden bg-black/10">
+            <div className="relative aspect-[0.82] w-full overflow-hidden bg-black/10 sm:aspect-[1.25] md:aspect-[1.7]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`${tab}-${slide}`}

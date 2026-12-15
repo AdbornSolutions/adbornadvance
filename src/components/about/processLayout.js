@@ -9,8 +9,8 @@ const RAW_DESKTOP = {
   vbh: 2500,
   tail: 400,
   pts: [
-    [150, 340], [205, 470], [330, 560], [470, 590], [585, 540], [575, 450], [485, 440], [455, 525], [380, 650], [270, 740],
-    [230, 840], // 10  node 1
+    [150, 150], [205, 260], [330, 350], [470, 390], [585, 340], [575, 250], [485, 240], [455, 325], [380, 450], [270, 540],
+    [230, 640], // 10  node 1
     [200, 950], [260, 1030], [420, 1060], [560, 1040], [640, 1110],
     [700, 1180], // 16 node 2
     [740, 1260], [690, 1350], [540, 1390], [420, 1380], [360, 1450], [400, 1540],
@@ -27,7 +27,7 @@ const RAW_DESKTOP = {
     { at: 29, side: 'r' },
     { at: 35, side: 'l' },
   ],
-  textW: 23,
+  textW: 24,
 }
 
 const RAW_MOBILE = {
@@ -35,8 +35,8 @@ const RAW_MOBILE = {
   vbh: 2850,
   tail: 260,
   pts: [
-    [80, 330], [160, 420], [300, 470], [380, 560], [330, 650], [230, 660], [200, 740],
-    [150, 820], // 7 node 1
+    [80, 130], [160, 220], [300, 290], [380, 370], [330, 450], [230, 470], [200, 550],
+    [150, 650], // 7 node 1
     [110, 900], [180, 1000], [300, 1040], [390, 1100], [340, 1190], [260, 1160], [290, 1250],
     [360, 1300], // 15 node 2
     [420, 1380], [380, 1480], [250, 1540], [140, 1600], [90, 1690], [140, 1770],
@@ -53,7 +53,7 @@ const RAW_MOBILE = {
     { at: 29, side: 'l' },
     { at: 34, side: 'r' },
   ],
-  textW: 58,
+  textW: 56,
 }
 
 /** Catmull-Rom → smooth cubic Bézier path string */
@@ -70,18 +70,16 @@ export function smoothPath(pts) {
 }
 
 /* Steps ko paas / door karne ke liye: sirf yahan factor badlo (chhota = steps paas, 1 = pehle jaisa) */
-const GAP_DESKTOP = 0.6
-const GAP_MOBILE = 0.68
-const PATH_SHIFT_DESKTOP = -60
-const PATH_SHIFT_MOBILE = -35
+const GAP_DESKTOP = 0.7
+const GAP_MOBILE = 0.78
 
-function tighten(l, k, shiftY) {
+function tighten(l, k) {
   const y0 = l.pts[0][1]
-  const f = (y) => Math.round(y0 + (y - y0) * k + shiftY)
+  const f = (y) => Math.round(y0 + (y - y0) * k)
   const pts = l.pts.map(([x, y]) => [x, f(y)])
   const bottom = l.vbh - l.pts[l.pts.length - 1][1]
   return { ...l, pts, vbh: pts[pts.length - 1][1] + bottom }
 }
 
-export const DESKTOP = tighten(RAW_DESKTOP, GAP_DESKTOP, PATH_SHIFT_DESKTOP)
-export const MOBILE = tighten(RAW_MOBILE, GAP_MOBILE, PATH_SHIFT_MOBILE)
+export const DESKTOP = tighten(RAW_DESKTOP, GAP_DESKTOP)
+export const MOBILE = tighten(RAW_MOBILE, GAP_MOBILE)

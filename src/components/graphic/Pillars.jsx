@@ -23,15 +23,15 @@ export default function Pillars() {
   }
 
   return (
-    <section ref={ref} data-cursor-theme="light" className="relative bg-white" style={{ height: '400vh' }}>
+    <section ref={ref} data-cursor-theme="light" className="relative bg-white max-md:min-h-screen" style={{ height: '400vh' }}>
       <div className="sticky top-0 h-screen overflow-hidden">
         <GridLines theme="light" v={[64, '9.2vw', '16.4vw', '33.4vw', '50.4vw', '63.8vw', '83.8vw', '90.8vw']} h={['12vh', '37vh', '47vh', '88vh']} />
 
-        <span className="absolute text-[clamp(10px,0.85vw,14px)] font-medium text-[#4b8df0]" style={{ left: '10.2vw', top: 'calc(12vh + 0.5vw)' }}>
+        <span className="absolute text-[clamp(10px,0.85vw,14px)] font-medium text-[#4b8df0] max-md:left-[calc(44px+5vw)] max-md:top-[7vh]" style={{ left: '10.2vw', top: 'calc(12vh + 0.5vw)' }}>
           {eyebrow}
         </span>
 
-        <h2 className="absolute font-bold leading-[1.06] tracking-[-0.025em]" style={{ left: '16.4vw', top: '12vh', width: '60vw', fontSize: 'clamp(34px, 4.1vw, 72px)' }}>
+        <h2 className="absolute font-bold leading-[1.06] tracking-[-0.025em] max-md:left-[calc(44px+5vw)] max-md:top-[12vh] max-md:w-[calc(100vw-64px)] max-md:text-[clamp(30px,8vw,44px)]" style={{ left: '16.4vw', top: '12vh', width: '60vw', fontSize: 'clamp(34px, 4.1vw, 72px)' }}>
           {lead}{' '}
           {items.map((it, i) => (
             <span key={it.word}>
@@ -45,7 +45,7 @@ export default function Pillars() {
           ))}
         </h2>
 
-        <div className="absolute flex gap-1.5" style={{ left: '16.4vw', top: '50vh' }}>
+        <div className="absolute flex gap-1.5 max-md:left-[calc(44px+5vw)] max-md:top-[42vh]" style={{ left: '16.4vw', top: '50vh' }}>
           {items.map((it, i) => (
             <button
               key={it.word}
@@ -64,7 +64,7 @@ export default function Pillars() {
           ))}
         </div>
 
-        <div className="absolute" style={{ left: '16.4vw', top: '68vh', width: '19vw', minWidth: 220 }}>
+        <div className="absolute max-md:left-[calc(44px+5vw)] max-md:top-[51vh] max-md:w-[calc(100vw-72px)]" style={{ left: '16.4vw', top: '68vh', width: '19vw', minWidth: 220 }}>
           <AnimatePresence mode="wait">
             <motion.p
               key={active}
@@ -79,7 +79,7 @@ export default function Pillars() {
           </AnimatePresence>
         </div>
 
-        <div className="absolute flex items-center justify-center bg-[#f3f1ee]" style={{ left: '63.8vw', top: '47vh', width: '20vw', height: '20vw' }}>
+        <div className="absolute flex items-center justify-center bg-[#f3f1ee] max-md:left-[calc(44px+5vw)] max-md:top-[68vh] max-md:h-[24vh] max-md:w-[min(68vw,280px)]" style={{ left: '63.8vw', top: '47vh', width: '20vw', height: '20vw' }}>
           <AnimatePresence mode="wait">
             <PillarArt key={active} index={active} />
           </AnimatePresence>

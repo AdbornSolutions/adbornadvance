@@ -4,46 +4,110 @@ import { EASE_OUT } from '../../lib/layout'
 import { useViewport } from '../../hooks/useViewport'
 import { ABOUT_PROCESS as P } from '../../data/aboutContent'
 import { DESKTOP, MOBILE, smoothPath } from './processLayout'
-import GridLines from '../graphic/GridLines'
 
 /*
  * About – "The Way" (reference: winding dotted path + glowing head that draws a trail while you scroll).
  * White background. A dotted guide path winds down the page; the head (lime glow, dark centre) follows your scroll and leaves a
  * short dark trail. Each step dims until the head reaches it, then its dot fills and the text lights up.
  * Text: src/data/aboutContent.js → ABOUT_PROCESS.   Path shape: ./processLayout.js
+ * Icons: drawn ones are used until you add your own: public/about/process/<title-in-lowercase>.png (discovery.png, strategy.png, create.png, build.png, grow.png)
  */
 const FONT = { fontFamily: 'Anton, "Bebas Neue", Impact, "Arial Narrow", sans-serif' }
 const INK = '#0b0b0b'
-const LIME = '#f59f1f'
+const LIME = '#c7f03a'
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 
-function Step({ node, step, len, headLen, L, mobile }) {
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+/* simple drawn fallbacks, used until your own icon images exist */
+const GLYPHS = [
+  /* discovery – magnifier */ (
+    <>
+      <circle cx="27" cy="27" r="16" fill="#ffd9c8" stroke="#1a0f0a" strokeWidth="3" />
+      <path d="M39 39l16 16" stroke="#1a0f0a" strokeWidth="9" strokeLinecap="round" />
+      <path d="M39 39l16 16" stroke={LIME} strokeWidth="4" strokeLinecap="round" />
+    </>
+  ),
+  /* strategy – target + arrow */ (
+    <>
+      <circle cx="30" cy="34" r="22" fill="#ffd9c8" stroke="#1a0f0a" strokeWidth="3" />
+      <circle cx="30" cy="34" r="12" fill={LIME} stroke="#1a0f0a" strokeWidth="3" />
+      <circle cx="30" cy="34" r="3.5" fill="#1a0f0a" />
+      <path d="M32 32l22-22M46 8l8 2 2 8" stroke="#1a0f0a" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  /* create – pencil */ (
+    <>
+      <path d="M12 50L40 12l12 9-28 38-14 4z" fill={LIME} stroke="#1a0f0a" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M40 12l12 9" stroke="#1a0f0a" strokeWidth="3" />
+      <path d="M12 50l12 9-14 3z" fill="#ffd9c8" stroke="#1a0f0a" strokeWidth="3" strokeLinejoin="round" />
+    </>
+  ),
+  /* build – window with code */ (
+    <>
+      <rect x="6" y="10" width="52" height="44" rx="6" fill="#ffd9c8" stroke="#1a0f0a" strokeWidth="3" />
+      <path d="M6 22h52" stroke="#1a0f0a" strokeWidth="3" />
+      <circle cx="14" cy="16" r="2" fill="#1a0f0a" />
+      <circle cx="21" cy="16" r="2" fill="#1a0f0a" />
+      <path d="M26 31l-8 8 8 8M38 31l8 8-8 8" stroke={LIME} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  /* grow – rising bars + arrow */ (
+    <>
+      <rect x="8" y="38" width="12" height="18" rx="2" fill="#ffd9c8" stroke="#1a0f0a" strokeWidth="3" />
+      <rect x="26" y="28" width="12" height="28" rx="2" fill={LIME} stroke="#1a0f0a" strokeWidth="3" />
+      <rect x="44" y="16" width="12" height="40" rx="2" fill="#ffd9c8" stroke="#1a0f0a" strokeWidth="3" />
+      <path d="M10 26l16-12 10 6 18-14M46 6h8v8" stroke="#1a0f0a" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+]
+
+function Icon({ i, title }) {
+  const [failed, setFailed] = useState(false)
+  if (!failed) return <img src={`/images/about/process/${slug(title)}.png`} alt="" draggable={false} onError={() => setFailed(true)} className="block h-full w-full object-contain" />
+  return (
+    <svg viewBox="0 0 64 64" className="block h-full w-full overflow-visible" aria-hidden>
+      {GLYPHS[i % GLYPHS.length]}
+    </svg>
+  )
+}
+
+function Step({ i, node, step, len, headLen, L, mobile }) {
   const [x, y] = L.pts[node.at]
-  const k = useTransform(headLen, (v) => clamp01((v - (len - 150)) / 150))
-  const on = useTransform(headLen, (v) => (v >= len - 8 ? 1 : 0))
-  const opacity = useTransform(k, [0, 1], [0.26, 1])
-  const ty = useTransform(k, [0, 1], [16, 0])
-  const blur = useTransform(k, (v) => `blur(${(1 - v) * 2.2}px)`)
-  const dot = useTransform(on, [0, 1], ['#ffffff', INK])
-  const ring = useTransform(k, [0.6, 1], [0, 1])
+  const k = useTransform(headLen, (v) => clamp01((v - (len - 170)) / 170))
+  const on = useTransform(headLen, (v) => clamp01((v - (len - 14)) / 40))
+  const opacity = useTransform(k, [0, 1], [0.22, 1])
+  const ty = useTransform(k, [0, 1], [22, 0])
+  const blur = useTransform(k, (v) => `blur(${(1 - v) * 2.6}px)`)
+  const fill = useTransform(on, [0, 1], ['#ffffff', LIME])
+  const pop = useTransform(on, [0, 0.55, 1], [0.86, 1.14, 1])
+  const wob = useTransform(on, [0, 0.55, 1], [-10, 6, 0])
+  const glow = useTransform(on, [0, 1], [0, 0.6])
   const left = node.side === 'r'
   const px = (x / L.vbw) * 100
   const py = (y / L.vbh) * 100
-  const size = mobile ? 14 : 18
+  const size = mobile ? '54px' : 'clamp(62px,6.4vw,112px)'
+  const half = mobile ? '27px' : 'clamp(31px,3.2vw,56px)'
+  const gap = mobile ? '16px' : 'clamp(16px,1.6vw,28px)'
 
   return (
     <>
-      {/* dot */}
-      <motion.span className="absolute z-[2] block rounded-full border-2" style={{ left: `${px}%`, top: `${py}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderColor: INK, backgroundColor: dot }} />
-      <motion.span className="pointer-events-none absolute z-[1] block rounded-full" style={{ left: `${px}%`, top: `${py}%`, width: size * 2.6, height: size * 2.6, marginLeft: -size * 1.3, marginTop: -size * 1.3, background: `${LIME}`, opacity: useTransform(ring, [0, 1], [0, 0.55]), scale: useTransform(ring, [0, 1], [0.4, 1]), filter: 'blur(6px)' }} />
+      {/* glow + icon badge sitting on the path */}
+      <motion.span className="pointer-events-none absolute z-[1] block rounded-full" style={{ left: `${px}%`, top: `${py}%`, width: `calc(${size} * 1.9)`, height: `calc(${size} * 1.9)`, marginLeft: `calc(${size} * -0.95)`, marginTop: `calc(${size} * -0.95)`, background: LIME, opacity: glow, filter: 'blur(14px)' }} />
+      <motion.div
+        className="absolute z-[2] grid place-items-center rounded-full border-[4px]"
+        style={{ left: `${px}%`, top: `${py}%`, width: size, height: size, padding: `calc(${size} * 0.15)`, marginLeft: `calc(${half} * -1)`, marginTop: `calc(${half} * -1)`, borderColor: INK, backgroundColor: fill, scale: pop, rotate: wob, boxShadow: '0 6px 0 rgba(0,0,0,0.9)' }}
+      >
+        <Icon i={i} title={step.title} />
+      </motion.div>
       {/* text */}
-      <motion.div className="absolute z-[3]" style={{ [left ? 'left' : 'right']: left ? `calc(${px}% + ${size + 12}px)` : `calc(${100 - px}% + ${size + 12}px)`, top: `${py}%`, width: `${L.textW}%`, textAlign: left ? 'left' : 'right', opacity, y: ty, filter: blur, translateY: '-52%' }}>
-        <p className="font-mono text-[clamp(10px,0.8vw,13px)] font-bold tabular-nums text-black/45">{step.n}</p>
-        <h3 className="mt-[0.2em] uppercase leading-[0.95] text-[#0b0b0b]" style={{ ...FONT, fontSize: 'clamp(34px,4.6vw,82px)' }}>
+      <motion.div className="absolute z-[3]" style={{ [left ? 'left' : 'right']: left ? `calc(${px}% + ${half} + ${gap})` : `calc(${100 - px}% + ${half} + ${gap})`, top: `${py}%`, width: `${L.textW}%`, textAlign: left ? 'left' : 'right', opacity, y: ty, filter: blur, translateY: '-50%' }}>
+        <p className="font-mono text-[clamp(12px,1vw,16px)] font-bold tabular-nums text-black/55">{step.n}</p>
+        <h3 className="mt-[0.1em] font-normal uppercase leading-[0.92]" style={{ ...FONT, fontSize: mobile ? 'clamp(38px,11.5vw,52px)' : 'clamp(48px,5.4vw,100px)', color: INK, WebkitTextStroke: `1px ${INK}` }}>
           {step.title}
         </h3>
-        <p className={`mt-[0.7em] text-[clamp(12px,1.05vw,17px)] leading-snug text-black/60 ${left ? '' : 'ml-auto'} max-w-[26rem]`}>{step.text}</p>
-        <span className="mt-3 inline-block rounded-full border border-black/20 px-2.5 py-1 font-mono text-[clamp(9px,0.72vw,12px)] font-bold uppercase tracking-wide text-black/70">{step.time}</span>
+        <p className={`mt-[0.6em] text-[clamp(14px,1.3vw,21px)] font-medium leading-snug text-black/70 ${left ? '' : 'ml-auto'} max-w-[30rem]`}>{step.text}</p>
+        <span className="mt-3 inline-block rounded-full border-2 border-black bg-white px-3.5 py-1.5 font-mono text-[clamp(10px,0.85vw,14px)] font-bold uppercase tracking-wide text-black shadow-[2px_2px_0_#000]">{step.time}</span>
       </motion.div>
     </>
   )
@@ -59,8 +123,6 @@ export default function Process() {
   const path = useRef(null)
   const head = useRef(null)
   const halo = useRef(null)
-  const tailA = useRef(null)
-  const tailB = useRef(null)
   const geo = useRef({ top: 0, H: 1, total: 1, vh: 1, L })
   const [lens, setLens] = useState(null)
 
@@ -123,20 +185,11 @@ export default function Process() {
   const paint = (len) => {
     const p = path.current
     if (!p) return
-    const total = geo.current.total
     const pt = p.getPointAtLength(len)
     head.current?.setAttribute('cx', pt.x)
     head.current?.setAttribute('cy', pt.y)
     halo.current?.setAttribute('cx', pt.x)
     halo.current?.setAttribute('cy', pt.y)
-    // Reveal the complete trail from the path's start to the moving head.
-    // A fixed dash length made only a short segment follow the head.
-    const revealed = Math.max(0, Math.min(len, total))
-    const dash = `${revealed} ${Math.max(total, 1)}`
-    tailA.current?.setAttribute('stroke-dasharray', dash)
-    tailB.current?.setAttribute('stroke-dasharray', dash)
-    tailA.current?.setAttribute('stroke-dashoffset', 0)
-    tailB.current?.setAttribute('stroke-dashoffset', 0)
   }
   useMotionValueEvent(headLen, 'change', paint)
   useLayoutEffect(() => {
@@ -145,13 +198,12 @@ export default function Process() {
 
   return (
     <section ref={sec} data-cursor-theme="light" className="relative z-10 w-full bg-white text-black" style={{ aspectRatio: `${L.vbw} / ${L.vbh}` }}>
-      <GridLines theme="light" v={[64, '9.2vw', '16.4vw', '50.4vw', '83.8vw', '91vw']} h={['12vh', '37vh', '50vh', '88vh']} />
       {/* heading */}
       <div className="absolute left-[calc(64px+3vw)] top-[clamp(36px,5.5vw,96px)] z-[3] max-md:left-[calc(44px+4vw)]">
         <motion.p className="font-mono text-[clamp(10px,0.85vw,13px)] font-bold tracking-wide text-black/50" initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE_OUT }}>
           {P.label}
         </motion.p>
-        <h2 className="mt-3 overflow-hidden pb-[0.05em] uppercase leading-[0.95] text-[#0b0b0b]" style={{ ...FONT, fontSize: 'clamp(64px,9.5vw,176px)' }}>
+        <h2 className="mt-3 overflow-hidden pb-[0.05em] uppercase leading-[0.95] text-[#0b0b0b]" style={{ ...FONT, fontSize: 'clamp(76px,12vw,224px)', WebkitTextStroke: '2px #0b0b0b' }}>
           <motion.span className="block" initial={{ y: '105%' }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 1, ease: EASE_OUT, delay: 0.08 }}>
             {P.heading}
           </motion.span>
@@ -165,19 +217,17 @@ export default function Process() {
             <feGaussianBlur stdDeviation="9" />
           </filter>
         </defs>
-        <path ref={path} d={d} stroke="#b9b9b9" strokeWidth={mobile ? 3 : 2.4} strokeDasharray="1 11" strokeLinecap="round" vectorEffect="none" />
+        <path ref={path} d={d} stroke="#f4510b" strokeWidth={mobile ? 7 : 10} strokeLinecap="round" strokeLinejoin="round" vectorEffect="none" />
         {lens && (
           <>
-            <path ref={tailA} d={d} stroke={LIME} strokeWidth={mobile ? 16 : 14} strokeLinecap="round" strokeDasharray={`0 ${lens.total}`} strokeDashoffset="0" opacity="0.65" filter="url(#pGlow)" />
-            <path ref={tailB} d={d} stroke={INK} strokeWidth={mobile ? 4.5 : 3.6} strokeLinecap="round" strokeDasharray={`0 ${lens.total}`} strokeDashoffset="0" />
-            <circle ref={halo} r={mobile ? 20 : 26} fill={LIME} opacity="0.55" filter="url(#pGlow)" cx={L.pts[0][0]} cy={L.pts[0][1]} />
-            <circle ref={head} r={mobile ? 7.5 : 9.5} fill={INK} stroke="#fff" strokeWidth="3" cx={L.pts[0][0]} cy={L.pts[0][1]} />
+            <circle ref={halo} r={mobile ? 28 : 38} fill="#f4510b" opacity="0.3" filter="url(#pGlow)" cx={L.pts[0][0]} cy={L.pts[0][1]} />
+            <circle ref={head} r={mobile ? 11 : 14} fill={INK} stroke="#fff" strokeWidth="4" cx={L.pts[0][0]} cy={L.pts[0][1]} />
           </>
         )}
       </svg>
 
       {/* steps */}
-      {lens && P.steps.map((s, i) => <Step key={s.n} node={L.nodes[i]} step={s} len={lens.nodes[i]} headLen={headLen} L={L} mobile={mobile} />)}
+      {lens && P.steps.map((s, i) => <Step key={s.n} i={i} node={L.nodes[i]} step={s} len={lens.nodes[i]} headLen={headLen} L={L} mobile={mobile} />)}
     </section>
   )
 }
