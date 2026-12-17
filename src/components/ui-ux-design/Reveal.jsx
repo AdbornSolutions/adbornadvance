@@ -39,8 +39,8 @@ export default function Reveal() {
 `
 
   const size = {
-    fontSize: 'clamp(26px, 4.3vw, 80px)',
-    paddingLeft: w < 768 ? rail + 24 : '14vw',
+    fontSize: 'clamp(24px, 3.4vw, 64px)',
+    paddingLeft: w < 768 ? rail + 36 : '18vw',
   }
 
   return (
@@ -55,7 +55,7 @@ export default function Reveal() {
         {/* Original dark text */}
         <div className={TEXT} style={size}>
           <h2 className={`${H} text-ink`}>
-            {`Clean, conversion-focused websites designed around your brand and built to work on every screen.`}
+            <>Clean, conversion-focused websites<br />designed around your brand and<br />built to work on every screen.</>
           </h2>
         </div>
 
@@ -79,7 +79,7 @@ export default function Reveal() {
 
   <div className={TEXT} style={size}>
     <h2 className={`${H} text-white`}>
-      Clean, conversion-focused websites designed around your brand and built to work on every screen.
+      <>Clean, conversion-focused websites<br />designed around your brand and<br />built to work on every screen.</>
     </h2>
   </div>
 </motion.div>

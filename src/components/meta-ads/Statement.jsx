@@ -7,8 +7,6 @@ import Guides from './Guides'
  * White statement, driven by scroll: words (each of the 3 verbs comes with a small icon) appear one by one,
  * then the grey note slides in from the right.  Scroll length SCROLL (vh).
  */
-const SCROLL = 150
-
 const Icon = ({ kind }) => {
   const c = { target: '#e0452b', cart: '#14573a', chart: '#2f6bff' }[kind]
   return (
@@ -23,15 +21,16 @@ const Icon = ({ kind }) => {
 }
 
 const KINDS = ['target', 'cart', 'chart']
+const SCROLL = 42
 
-function Word({ children, i, n, p, icon }) {
-  const a = 0.04 + (i / n) * 0.5
-  const b = a + 0.12
-  const opacity = useTransform(p, [a, b], [0, 1])
-  const y = useTransform(p, [a, b], [24, 0])
-  const filter = useTransform(p, [a, b], ['blur(6px)', 'blur(0px)'])
+function Word({ children, icon, i, n, progress }) {
+  const start = 0.015 + (i / n) * 0.38
+  const end = start + 0.105
+  const opacity = useTransform(progress, [start, end], [0, 1])
+  const y = useTransform(progress, [start, end], [20, 0])
+  const blur = useTransform(progress, [start, end], ['blur(5px)', 'blur(0px)'])
   return (
-    <motion.span className="mr-[0.26em] inline-block" style={{ opacity, y, filter }}>
+    <motion.span className="mr-[0.26em] inline-block" style={{ opacity, y, filter: blur }}>
       {icon && <Icon kind={icon} />}
       {children}
     </motion.span>
@@ -40,7 +39,7 @@ function Word({ children, i, n, p, icon }) {
 
 export default function Statement() {
   const ref = useRef(null)
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const { scrollYProgress: progress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const lead = S.lead.split(' ')
   const verbs = S.words.flatMap((w, k) => {
     const parts = w.split(' ')
@@ -48,24 +47,23 @@ export default function Statement() {
   })
   const tail = S.tail.split(' ')
   const all = [...lead.map((t) => ({ t })), ...verbs, ...tail.map((t) => ({ t }))]
-  const noteX = useTransform(p, [0.62, 0.85], ['110%', '0%'])
-  const noteO = useTransform(p, [0.62, 0.8], [0, 1])
-
+  const noteX = useTransform(progress, [0.42, 0.58], ['110%', '0%'])
+  const noteOpacity = useTransform(progress, [0.4, 0.52], [0, 1])
   return (
-    <section ref={ref} className="relative z-10 bg-white" style={{ height: `${100 + SCROLL}vh` }}>
+    <section ref={ref} className="relative z-10 bg-white" style={{ height: `calc(100vh + ${SCROLL}vh)` }}>
       <div className="sticky top-0 h-screen overflow-hidden bg-white">
         <Guides panel={false} />
-        <div className="absolute left-[9.2vw] top-[24vh] z-[1] max-w-[56vw] max-md:left-[calc(44px+6vw)] max-md:max-w-[80vw]">
-          <h2 className="font-bold leading-[1.12] tracking-[-0.03em] text-ink" style={{ fontSize: 'clamp(28px,4.3vw,80px)' }}>
+        <motion.div className="absolute left-[9.2vw] top-[20vh] z-[1] max-w-[62vw] max-md:left-[calc(44px+6vw)] max-md:right-[6vw] max-md:top-[18vh] max-md:max-w-none" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+          <h2 className="font-bold leading-[1.08] tracking-[-0.035em] text-ink" style={{ fontSize: 'clamp(30px,4.3vw,80px)' }}>
             {all.map((w, i) => (
-              <Word key={i} i={i} n={all.length} p={p} icon={w.icon}>
+              <Word key={i} i={i} n={all.length} progress={progress} icon={w.icon}>
                 {w.t}
               </Word>
             ))}
           </h2>
-        </div>
-        <motion.div className="absolute bottom-[12vh] right-[9vw] z-[1] w-[26vw] bg-[#f4f2ef] p-[1.6vw] max-md:right-[4vw] max-md:w-[60vw] max-md:p-5" style={{ x: noteX, opacity: noteO }}>
-          <p className="font-bold leading-[1.1] tracking-[-0.02em] text-ink" style={{ fontSize: 'clamp(20px,2.4vw,44px)' }}>{S.note}</p>
+        </motion.div>
+        <motion.div className="absolute bottom-[10vh] right-[9vw] z-[1] w-[26vw] rounded-2xl border border-[#e8e5e0] border-l-4 border-l-brand bg-[#f7f6f3] p-[clamp(18px,2vw,30px)] shadow-[0_20px_55px_rgba(20,30,50,0.08)] max-md:bottom-[8vh] max-md:right-[6vw] max-md:w-[72vw]" style={{ x: noteX, opacity: noteOpacity }}>
+          <p className="m-0 font-bold leading-[1.1] tracking-[-0.02em] text-ink" style={{ fontSize: 'clamp(20px,2.4vw,44px)' }}>{S.note}</p>
         </motion.div>
       </div>
     </section>

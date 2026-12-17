@@ -20,7 +20,7 @@ const SLOTS = [
 export default function WorkStrip() {
   const mid = stripShots[3]
   return (
-    <section className="relative z-10 bg-white pb-[6vw]">
+    <section className="relative z-10 overflow-hidden rounded-b-[64px] bg-white pb-[6vw] max-md:rounded-b-[40px]">
       <Guides />
       <SectionHead title={WORK_DETAIL_SECTION.eyebrow} text={WORK_DETAIL_SECTION.subtitle} minH="33vh" />
 

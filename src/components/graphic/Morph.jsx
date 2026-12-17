@@ -258,10 +258,10 @@ function Photo({ f, i, p, onOpen }) {
 function Caption({ f, i, p }) {
   const col = i % 4
   const row = Math.floor(i / 4)
-  const opacity = useTransform(p, [at(MORPH[1] - 14), at(MORPH[1])], [0, 1])
+  const opacity = useTransform(p, [at(MORPH[1] - 14), at(MORPH[1] - 5), at(MORPH[1] + 5)], [0, 1, 0])
   return (
     <motion.span
-      className="absolute whitespace-nowrap text-[clamp(10px,1vw,16px)] font-medium text-[#4b8df0]"
+      className="absolute whitespace-nowrap text-[clamp(10px,1vw,16px)] font-medium text-[#4b8df0] max-md:w-[15vw] max-md:whitespace-normal max-md:break-words max-md:text-[clamp(6px,1.7vw,10px)] max-md:leading-tight"
       style={{ opacity, left: vw(GRID.left + GRID.cell * col + 1.2), top: vw(GRID.top + GRID.cell * (row + 1) - 2.1), zIndex: 30 }}
     >
       {f.name}

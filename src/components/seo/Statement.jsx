@@ -5,10 +5,9 @@ import { SEO_HERO } from '../../data/seoContent'
 import LogoMark from '../LogoMark'
 import Guides from './Guides'
 
-const SCROLL = 160
-const WORDS = [0.02, 0.5]
-const DESC = [0.52, 0.7]
-const LOGO = [0.7, 0.92]
+const SCROLL = 10
+const DESC = [0.34, 0.48]
+const LOGO = [0.48, 0.65]
 
 const HEADING = `${SEO_HERO.title} ${SEO_HERO.highlight}`.split(/\s+/)
 
@@ -37,22 +36,9 @@ function Handles() {
   )
 }
 
-function Word({ children, i, n, p }) {
-  const span = (WORDS[1] - WORDS[0]) / n
-  const a = WORDS[0] + i * span
-  const b = a + span * 1.6
-
-  const opacity = useTransform(p, [a, b], [0, 1])
-  const y = useTransform(p, [a, b], [26, 0])
-  const blur = useTransform(p, [a, b], ['blur(6px)', 'blur(0px)'])
-
+function Word({ children }) {
   return (
-    <motion.span
-      className="mr-[0.26em] inline-block text-[#171717]"
-      style={{ opacity, y, filter: blur }}
-    >
-      {children}
-    </motion.span>
+    <span className="mr-[0.26em] inline-block text-[#171717]">{children}</span>
   )
 }
 
@@ -66,8 +52,8 @@ export default function Statement() {
 
   const panelReveal = useTransform(
     p,
-    [0, 0.35],
-    ['inset(100% 0 0 0)', 'inset(0% 0 0 0)']
+    [0, 0.18],
+    ['inset(18% 0 0 0)', 'inset(0% 0 0 0)']
   )
 
   const descO = useTransform(p, DESC, [0, 1])
@@ -105,7 +91,7 @@ export default function Statement() {
               style={{ fontSize: 'clamp(28px, 4.3vw, 80px)' }}
             >
               {HEADING.map((w, i) => (
-                <Word key={i} i={i} n={HEADING.length} p={p}>
+                <Word key={i}>
                   {w}
                 </Word>
               ))}

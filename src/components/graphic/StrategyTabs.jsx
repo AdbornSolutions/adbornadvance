@@ -18,7 +18,8 @@ export default function StrategyTabs() {
   }
 
   return (
-    <section className="relative isolate overflow-hidden bg-ink py-[clamp(76px,11vh,150px)] text-white">
+    <div className="relative z-10 bg-ink">
+    <section className="relative isolate overflow-hidden rounded-b-[64px] bg-ink py-[clamp(76px,11vh,150px)] text-white max-md:rounded-b-[40px]">
       <GridLines theme="dark" v={[64, '16.4vw', '50vw', '84.2vw']} h={['8vh', '48vh', '92vh']} />
 
       <div className="relative z-[1] ml-[16.4vw] mr-[15.8vw] max-md:ml-[calc(44px+5vw)] max-md:mr-[4vw]">
@@ -44,8 +45,6 @@ export default function StrategyTabs() {
                   role="tab"
                   aria-selected={i === tab}
                   aria-controls="graphic-tab-panel"
-                  onMouseEnter={() => pick(i)}
-                  onFocus={() => pick(i)}
                   onClick={() => pick(i)}
                   className="relative min-w-0 flex-1 px-2 py-4 text-left text-xs font-semibold transition-colors duration-300 sm:px-5 sm:py-5 sm:text-sm md:flex-none md:text-base"
                   style={{ color: i === tab ? '#fff' : 'rgba(255,255,255,0.58)' }}
@@ -106,5 +105,6 @@ export default function StrategyTabs() {
         </div>
       </div>
     </section>
+    </div>
   )
 }

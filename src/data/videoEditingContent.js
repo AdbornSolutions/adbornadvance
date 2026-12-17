@@ -168,36 +168,30 @@ export const CAPABILITIES = [
   {
     name: "Video Editing Workflow",
     text: "Professional video cutting, trimming, and timeline editing for clean storytelling.",
-    x: 150,
-    y: 190,
-    place: "below",
   },
   {
     name: "Cinematic Color Grading",
     text: "Enhance visuals with cinematic color grading and professional color correction.",
-    x: 300,
-    y: 70,
-    place: "above",
   },
   {
     name: "Motion Graphics & Titles",
     text: "Dynamic animated titles, lower thirds, and motion graphics.",
-    x: 480,
-    y: 190,
-    place: "below",
   },
   {
     name: "Social Media Video Edits",
     text: "Optimized video edits for Instagram, YouTube, and TikTok content.",
-    x: 650,
-    y: 70,
-    place: "above",
   },
   {
     name: "Visual Effects (VFX)",
     text: "Creative transitions, VFX effects, and cinematic enhancements.",
-    x: 830,
-    y: 180,
-    place: "below",
   },
+];
+
+/* Capabilities panel – extra info per node (same order as CAPABILITIES). Edit freely. */
+export const CAPABILITY_DETAILS = [
+  { tag: "Cut & Flow", points: ["Rough cut to final cut", "Pacing, beats & J/L cuts", "Clean audio sync & cleanup"], tools: ["Premiere Pro", "DaVinci Resolve", "Final Cut"], stat: { n: "48h", l: "typical first cut" } },
+  { tag: "Look & Mood", points: ["Primary + secondary correction", "Custom LUTs & film looks", "Skin tone & shot matching"], tools: ["DaVinci Resolve", "Lumetri", "Colorista"], stat: { n: "10-bit", l: "colour pipeline" } },
+  { tag: "Motion", points: ["Animated titles & lower thirds", "Logo stings & intros", "Kinetic typography"], tools: ["After Effects", "Motion", "Premiere MOGRT"], stat: { n: "60fps", l: "smooth motion" } },
+  { tag: "Social First", points: ["9:16, 1:1 and 16:9 versions", "Hooks, captions & trends", "Platform-safe exports"], tools: ["CapCut", "Premiere Pro", "Captions AI"], stat: { n: "3x", l: "formats per edit" } },
+  { tag: "Effects", points: ["Smooth transitions", "Compositing & cleanup", "Glow, particles & overlays"], tools: ["After Effects", "Fusion", "Red Giant"], stat: { n: "4K", l: "delivery ready" } },
 ];

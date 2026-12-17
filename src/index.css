@@ -1,6 +1,30 @@
 @import "tailwindcss";
 @import "@fontsource-variable/space-grotesk";
 
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/services/fonts/bebas-neue-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/services/fonts/archivo-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/services/fonts/inter-tight-latin-500-normal.woff2") format("woff2");
+}
+
 /* Defaults only. Real values come from src/data/theme.js (applied in main.jsx). */
 @theme {
   --font-sans: "Space Grotesk Variable", system-ui, sans-serif;

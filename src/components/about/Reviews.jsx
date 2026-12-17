@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 import { ABOUT_REVIEWS as R } from '../../data/aboutContent'
+import { useViewport } from '../../hooks/useViewport'
 
 /*
  * About – client reviews (reference: orange page, stack of cream cards that shuffle).
@@ -21,6 +22,13 @@ const SLOTS = [
   { x: 26, y: 30, rotate: 3.5, scale: 0.86, opacity: 1, z: 20 },
   { x: -18, y: -8, rotate: -3, scale: 0.84, opacity: 0, z: 10 },
 ]
+const MOBILE_SLOTS = [
+  { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, z: 50 },
+  { x: 15, y: -11, rotate: 4, scale: 0.94, opacity: 1, z: 40 },
+  { x: -14, y: 9, rotate: -4, scale: 0.92, opacity: 1, z: 30 },
+  { x: 10, y: 14, rotate: 2, scale: 0.9, opacity: 1, z: 20 },
+  { x: -8, y: -5, rotate: -2, scale: 0.88, opacity: 0, z: 10 },
+]
 
 function Avatar({ it, size }) {
   const [failed, setFailed] = useState(!it.img)
@@ -31,9 +39,9 @@ function Avatar({ it, size }) {
   )
 }
 
-function Card({ it, i, active, prev, count }) {
+function Card({ it, i, active, prev, count, mobile }) {
   const rel = (i - active + N) % N
-  const slot = SLOTS[Math.min(rel, SLOTS.length - 1)]
+  const slot = (mobile ? MOBILE_SLOTS : SLOTS)[Math.min(rel, SLOTS.length - 1)]
   const changed = prev !== active
 
   const { target, transition } = useMemo(() => {
@@ -57,29 +65,30 @@ function Card({ it, i, active, prev, count }) {
 
   return (
     <motion.article
-      className="absolute inset-0 flex flex-col overflow-hidden rounded-[14px] border p-[clamp(28px,3.4vw,56px)] max-md:p-6"
+      className="absolute inset-0 flex flex-col overflow-hidden rounded-[14px] border p-[clamp(28px,3.4vw,56px)] max-md:rounded-[18px] max-md:p-5"
       style={{ background: C.card, borderColor: C.soft, color: C.ink, boxShadow: '0 1px 0 rgba(0,0,0,0.04)', pointerEvents: 'none' }}
       initial={false}
       animate={target}
       transition={transition}
       aria-hidden={i !== active}
     >
-      <h3 className="max-w-[96%] text-[clamp(22px,2.7vw,44px)] font-semibold leading-[0.98] tracking-[-0.035em] max-md:text-[26px]">{it.lead}</h3>
-      <div className="mt-auto flex items-start gap-[clamp(22px,3vw,48px)] pt-[clamp(14px,2vw,30px)] max-md:flex-col max-md:gap-4">
-        <div className="flex w-[clamp(120px,12vw,180px)] shrink-0 flex-col items-center text-center max-md:w-auto max-md:flex-row max-md:gap-3 max-md:text-left">
+      <h3 className="max-w-[96%] text-[clamp(22px,2.7vw,44px)] font-semibold leading-[0.98] tracking-[-0.035em] max-md:max-w-full max-md:text-[clamp(17px,4.5vw,21px)] max-md:leading-[1.02]">{it.lead}</h3>
+      <div className="mt-auto flex items-start gap-[clamp(22px,3vw,48px)] pt-[clamp(14px,2vw,30px)] max-md:flex-col max-md:gap-3 max-md:pt-5">
+        <div className="flex w-[clamp(120px,12vw,180px)] shrink-0 flex-col items-center text-center max-md:w-full max-md:flex-row max-md:gap-3 max-md:text-left">
           <Avatar it={it} size="clamp(76px,8.6vw,132px)" />
           <div className="mt-[clamp(6px,0.8vw,12px)] max-md:mt-0">
-            <p className="text-[clamp(13px,1.3vw,20px)] font-semibold leading-tight">{it.name}</p>
-            {it.role && <p className="mt-[2px] text-[clamp(11px,0.95vw,15px)] leading-tight opacity-80">{it.role}</p>}
+            <p className="text-[clamp(13px,1.3vw,20px)] font-semibold leading-tight max-md:text-[11px]">{it.name}</p>
+            {it.role && <p className="mt-[2px] text-[clamp(11px,0.95vw,15px)] leading-tight opacity-80 max-md:text-[9px]">{it.role}</p>}
           </div>
         </div>
-        <p className="flex-1 text-[clamp(14px,1.55vw,25px)] leading-[1.22] max-md:text-[14px]">{it.text}</p>
+        <p className="m-0 flex-1 text-[clamp(14px,1.55vw,25px)] leading-[1.22] max-md:text-[12px] max-md:leading-[1.28]">{it.text}</p>
       </div>
     </motion.article>
   )
 }
 
 export default function Reviews() {
+  const { w } = useViewport()
   const [st, setSt] = useState({ active: 0, prev: 0, count: 0 })
   const { active, prev, count } = st
   const goTo = (i) => {
@@ -93,6 +102,7 @@ export default function Reviews() {
   const cx = useSpring(mx, { stiffness: 260, damping: 26, mass: 0.5 })
   const cy = useSpring(my, { stiffness: 260, damping: 26, mass: 0.5 })
   const [hover, setHover] = useState(false)
+  const mobile = w < 768
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
     mx.set(e.clientX - r.left)
@@ -104,12 +114,12 @@ export default function Reviews() {
   }
 
   return (
-    <section data-cursor-theme="dark" className="relative z-10 bg-black py-[clamp(12px,1.6vw,24px)] pl-[calc(64px+0.2vw)] pr-[clamp(12px,1.6vw,24px)] max-md:py-3 max-md:pl-[52px] max-md:pr-3">
-      <h2 className="m-0 mb-[clamp(14px,2vw,28px)] text-left text-[clamp(40px,7vw,112px)] font-extrabold uppercase leading-[0.88] tracking-[-0.03em] text-white max-md:text-[44px]">
+    <section data-cursor-theme="dark" className="relative z-10 bg-[#faf6f1] px-[clamp(24px,1.45vw,30px)] py-[clamp(18px,1.45vw,30px)] pl-[calc(64px+1.45vw)] max-md:py-4 max-md:pl-[calc(52px+4vw)] max-md:pr-4">
+      <h2 className="m-0 mb-[clamp(14px,1.4vw,26px)] text-left text-[clamp(40px,6.2vw,100px)] font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-black max-md:text-[clamp(38px,11vw,54px)]">
         Testimonials
       </h2>
       <div
-        className="relative flex min-h-[max(76vh,620px)] items-center justify-center overflow-hidden rounded-[20px] px-[clamp(24px,5vw,90px)] pb-[clamp(24px,4vh,48px)] pt-[clamp(24px,4vh,48px)] outline-none max-md:min-h-[780px] max-md:px-4 [@media(hover:hover)]:cursor-none"
+        className="relative flex min-h-[min(88vh,920px)] items-center justify-center overflow-hidden rounded-[22px] px-6 py-12 outline-none max-md:min-h-[720px] max-md:rounded-[18px] max-md:px-3 max-md:pb-20 max-md:pt-8 [@media(hover:hover)]:cursor-none"
         style={{ background: C.bg }}
         tabIndex={0}
         onKeyDown={onKey}
@@ -120,17 +130,17 @@ export default function Reviews() {
       >
         {/* card stack – click = next */}
         <div
-          className="relative h-[min(62vh,540px)] min-h-[470px] w-[min(52vw,800px)] max-md:h-[580px] max-md:w-[calc(100%-40px)]"
+          className="relative h-[min(64vh,650px)] min-h-[520px] w-[min(58vw,1110px)] max-md:h-[470px] max-md:min-h-[450px] max-md:w-[78%]"
           onClick={() => goTo(active + 1)}
           style={{ cursor: 'pointer' }}
         >
           {R.items.map((it, i) => (
-            <Card key={it.name} it={it} i={i} active={active} prev={prev} count={count} />
+            <Card key={it.name} it={it} i={i} active={active} prev={prev} count={count} mobile={mobile} />
           ))}
         </div>
 
         {/* progress ticks */}
-        <div className="absolute right-[2.4vw] top-1/2 z-[200] flex -translate-y-1/2 flex-col items-end gap-[7px] max-md:right-2">
+        <div className="absolute right-[2.4vw] top-1/2 z-[200] flex -translate-y-1/2 flex-col items-end gap-[7px] max-md:right-2 max-md:top-7 max-md:translate-y-0 max-md:flex-row">
           {R.items.map((it, i) => (
             <button key={it.name} type="button" aria-label={`Review ${i + 1}`} onClick={() => goTo(i)} className="flex h-4 w-10 items-center justify-end outline-none">
               <motion.span className="block h-[2px] rounded-full" style={{ background: C.card }} animate={{ width: i === active ? 34 : 14, opacity: i === active ? 1 : 0.5 }} transition={{ duration: 0.4, ease: EASE }} />

@@ -90,9 +90,10 @@ export default function Explore() {
   )
 
   return (
+    <div className="relative z-10 bg-[#111]">
     <section
       data-cursor-theme="dark"
-      className="relative z-10 overflow-hidden bg-black text-white"
+      className="relative z-10 overflow-hidden rounded-b-[64px] bg-black text-white max-md:rounded-b-[40px]"
     >
       <Guides dark />
 
@@ -221,5 +222,6 @@ export default function Explore() {
         }
       `}</style>
     </section>
+    </div>
   )
 }
