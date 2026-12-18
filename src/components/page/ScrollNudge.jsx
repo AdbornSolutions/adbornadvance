@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 
 // A wheel step or swipe can produce many animation frames.
-const SCROLL_DISTANCE = 360
+const SCROLL_DISTANCE = 900
 const PAUSE_MS = 600
 const HIDE_AFTER_MS = 2000
 

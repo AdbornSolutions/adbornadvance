@@ -8,10 +8,10 @@ import { host } from './content'
 /*
  * "Our Work": pinned dark section. Scrolling turns a wheel of website names – the one in the middle is big and white,
  * the others fade out above and below, every line is indented a little differently. Each name is a link.
- * A soft yellow doodle on the right changes shape as the list moves. Last line = "Yours next?" (opens e-mail).
- * Scroll length per website: STEP (vh).
+ * A soft yellow doodle on the left changes shape as the list moves. Last line = "Yours next?" (opens e-mail).
+ * Scroll length per website: STEP (svh).
  */
-const STEP = 13
+const STEP = 50
 const INDENT = [0, 1.4, 3.2, 1.1, 2.4, 0.4, 2, 3.6] // vw, repeated
 
 const ITEMS = [...SITES.map((s) => ({ ...s, href: s.url })), { name: OUR_WORK.end, href: `mailto:${siteConfig.email}`, end: true }]
@@ -32,12 +32,12 @@ function Item({ it, i, pos, line, indent }) {
       href={it.href}
       target={it.end ? undefined : '_blank'}
       rel="noreferrer"
-      className="group absolute left-0 top-1/2 flex origin-left -translate-y-1/2 items-baseline gap-[1.2vw] whitespace-nowrap font-medium text-white outline-none"
-      style={{ y, opacity, scale, marginLeft: `${indent}vw`, pointerEvents: events, fontSize: 'clamp(18px,2.2vw,40px)', lineHeight: 1.15 }}
+      className="group absolute right-0 top-1/2 flex flex-row-reverse origin-right -translate-y-1/2 items-baseline gap-[1.2vw] whitespace-nowrap font-medium text-white outline-none"
+      style={{ y, opacity, scale, marginRight: `${indent}vw`, pointerEvents: events, fontSize: 'var(--work-title-size, clamp(min(4.4vw,18px),2.2vw,40px))', lineHeight: 1.15 }}
     >
       <span className="underline-offset-[0.14em] group-hover:underline group-focus-visible:underline">{it.name}</span>
       {!it.end && (
-        <motion.span className="hidden items-baseline gap-2 text-[clamp(9px,0.8vw,13px)] font-semibold text-[#f2d98a] md:flex" style={{ opacity: tag }}>
+        <motion.span className="hidden items-baseline gap-2 text-[clamp(9px,0.8vw,13px)] font-semibold text-[#f2d98a] lg:flex" style={{ opacity: tag }}>
           {it.sub} · {host(it.url)} ↗
         </motion.span>
       )}
@@ -46,7 +46,14 @@ function Item({ it, i, pos, line, indent }) {
 }
 
 function SiteBackdrop({ site, index, pos }) {
-  const opacity = useTransform(pos, (value) => Math.max(0, 1 - Math.abs(value - index)))
+  const opacity = useTransform(pos, (value) => {
+    // Hold the screenshot around its active title, then crossfade to the next.
+    // The next screenshot fades over the opaque current one to avoid a dark dip.
+    const offset = Math.min(value, SITES.length - 1) - index
+    if (offset >= 1 || offset <= -0.75) return 0
+    const t = Math.min(1, (offset + 0.75) / 0.5)
+    return t * t * (3 - 2 * t)
+  })
 
   return (
     <motion.div
@@ -89,8 +96,8 @@ function Doodle({ pos }) {
 
 export default function OurWork() {
   const ref = useRef(null)
-  const { w } = useViewport()
-  const line = Math.max(30, Math.min(54, w * 0.032))
+  const { w, h } = useViewport()
+  const line = Math.max(28, Math.min(54, w * 0.04, h * 0.065))
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const pos = useTransform(p, [0.04, 0.94], [0, N - 1], { clamp: true })
   const count = useTransform(pos, (v) => `${String(Math.min(N - 1, Math.round(v) + 1)).padStart(2, '0')} / ${String(N - 1).padStart(2, '0')}`)
@@ -98,31 +105,31 @@ export default function OurWork() {
   const doodleR = useTransform(pos, (v) => v * 22)
 
   return (
-    <section ref={ref} data-cursor-theme="dark" className="relative z-10 bg-[#141414]" style={{ height: `${100 + N * STEP}vh` }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <section ref={ref} data-cursor-theme="dark" className="relative z-10 bg-[#141414]" style={{ height: `${100 + N * STEP}svh` }}>
+      <div className="work-gallery sticky top-0 h-svh overflow-hidden">
+        <div className="work-preview pointer-events-none absolute inset-0" aria-hidden="true">
           {SITES.map((site, i) => <SiteBackdrop key={site.name} site={site} index={i} pos={pos} />)}
-          <span className="absolute inset-0 bg-[#141414]/85" />
+          <span className="absolute inset-0 bg-[#141414]/55" />
         </div>
         <span className="absolute inset-y-0 left-[50px] w-px max-md:left-[44px]" style={{ background: 'rgba(86,118,255,0.25)' }} />
         {/* heading */}
-        <div className="absolute left-[9.2vw] top-1/2 z-[2] -translate-y-1/2 max-md:left-[calc(44px+4vw)] max-md:top-[16vh] max-md:translate-y-0">
+        <div className="work-heading absolute right-[9.2vw] text-right top-1/2 z-[2] -translate-y-1/2 max-md:right-[6vw] max-md:top-[16vh] max-md:translate-y-0">
           <p className="text-[clamp(11px,1.05vw,17px)] font-bold text-white">{OUR_WORK.heading}:</p>
           <motion.p className="mt-2 text-[clamp(9px,0.75vw,12px)] font-semibold text-white/45">{count}</motion.p>
         </div>
         {/* wheel */}
-        <div className="absolute inset-y-0 left-[23vw] right-[26vw] max-md:left-[calc(44px+4vw)] max-md:right-[4vw] max-md:top-[10vh]">
+        <div className="work-list absolute inset-y-0 right-[23vw] left-[26vw] max-md:left-[calc(44px+4vw)] max-md:right-[8vw] max-md:top-[10vh]">
           {ITEMS.map((it, i) => (
             <Item key={it.name} it={it} i={i} pos={pos} line={line} indent={INDENT[i % INDENT.length]} />
           ))}
           {/* little pointer dot above the active line */}
-          <motion.span className="absolute -left-[1.4vw] top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full bg-[#f2d98a]" animate={{ scale: [1, 1.7, 1], opacity: [1, 0.5, 1] }} transition={{ duration: 1.6, repeat: Infinity }} />
+          <motion.span className="absolute -right-[max(1.4vw,14px)] top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full bg-[#f2d98a]" animate={{ scale: [1, 1.7, 1], opacity: [1, 0.5, 1] }} transition={{ duration: 1.6, repeat: Infinity }} />
         </div>
         {/* doodle */}
-        <motion.div className="absolute right-[9vw] top-1/2 h-[clamp(70px,9vw,150px)] w-[clamp(70px,9vw,150px)] -translate-y-1/2 max-md:right-[5vw]" style={{ y: doodleY, rotate: doodleR }}>
+        <motion.div className="work-doodle absolute left-[9vw] top-1/2 h-[clamp(70px,9vw,150px)] w-[clamp(70px,9vw,150px)] -translate-y-1/2 max-md:left-[calc(44px+4vw)] max-md:top-[17vh] max-md:h-12 max-md:w-12" style={{ y: doodleY, rotate: doodleR }}>
           <Doodle pos={pos} />
         </motion.div>
-        <p className="absolute bottom-[4vh] left-[9.2vw] text-[clamp(9px,0.75vw,12px)] font-semibold text-white/40 max-md:left-[calc(44px+4vw)]">{OUR_WORK.hint}</p>
+        <p className="work-hint absolute bottom-[4vh] right-[9.2vw] text-right text-[clamp(9px,0.75vw,12px)] font-semibold text-white/40 max-md:right-[6vw]">{OUR_WORK.hint}</p>
       </div>
     </section>
   )
