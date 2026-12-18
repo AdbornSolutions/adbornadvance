@@ -101,6 +101,8 @@ function Wordmark({ pointer, active }) {
 const H = ({ children }) => <h2 className="mb-3 text-[11px] uppercase tracking-[0.12em] text-white/50" style={mono}>{children}</h2>
 
 export default function SiteFooter({ pages = [] }) {
+  const isGeneralPage = ({ slug }) => slug === 'about' || slug === 'contact'
+  const sitePages = [...pages.filter(isGeneralPage), ...pages.filter(p => !isGeneralPage(p))]
   const wrap = useRef(null)
   const pointer = useRef({ x: -9999, y: -9999 })
   const inView = useInView(wrap, { margin: '0px 0px 0px 0px' })
@@ -169,17 +171,17 @@ export default function SiteFooter({ pages = [] }) {
           </motion.div>
 
           {/* links */}
-          <div className="grid grid-cols-1 gap-7 border-t border-white/15 pt-5 sm:grid-cols-2 lg:grid-cols-[1.35fr_1.35fr_1.3fr] lg:gap-10">
+          <div className="grid grid-cols-1 gap-5 border-t border-white/15 pt-5 sm:grid-cols-[1.5fr_1fr] lg:grid-cols-[1.6fr_1fr_1fr] lg:gap-10">
             <motion.nav aria-label="Site navigation" {...rise(3)}>
               <H>Site</H>
-              <div className="flex max-w-[22rem] flex-wrap gap-x-5 gap-y-[12px]">
+              <div className="grid grid-cols-2 justify-items-start gap-x-3 gap-y-3 sm:grid-flow-col sm:grid-cols-[max-content_max-content_max-content] sm:grid-rows-3 sm:gap-x-[clamp(16px,2vw,40px)]">
                 <Link className={link} to="/">Home</Link>
-                {pages.map((p) => <Link key={p.slug} className={link} to={`/${p.slug}`}>{p.title}</Link>)}
+                {sitePages.map((p) => <Link key={p.slug} className={link} to={`/${p.slug}`}>{p.title}</Link>)}
               </div>
             </motion.nav>
             <motion.nav aria-label="Social links" {...rise(4)}>
               <H>Social</H>
-              <div className="flex max-w-[22rem] flex-wrap gap-x-5 gap-y-[12px]">
+              <div className="grid grid-cols-[max-content_max-content] justify-items-start gap-x-5 gap-y-3">
                 {SOCIAL_LINKS.map((s) => (
                   <a key={s.name} className={link} href={s.href} target="_blank" rel="noopener noreferrer">
                     {s.name} <span aria-hidden="true">↗</span>
@@ -190,7 +192,7 @@ export default function SiteFooter({ pages = [] }) {
             <motion.div className="sm:col-span-2 lg:col-span-1" {...rise(5)}>
               <H>{LEGAL.length ? 'Legal' : 'Copyright'}</H>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-                <div className="flex flex-wrap gap-x-5 gap-y-[12px]">{LEGAL.map((l) => <Link key={l.name} className={link} to={l.to}>{l.name}</Link>)}</div>
+                {LEGAL.length > 0 && <div className="flex flex-wrap gap-x-5 gap-y-3">{LEGAL.map((l) => <Link key={l.name} className={link} to={l.to}>{l.name}</Link>)}</div>}
                 <p className="text-[clamp(11px,0.9vw,14px)] leading-none text-white/45">© 2026 Adborn Solutions</p>
               </div>
             </motion.div>

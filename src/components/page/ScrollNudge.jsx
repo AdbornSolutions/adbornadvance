@@ -1,45 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 
+// A wheel step or swipe can produce many animation frames.
+const SCROLL_DISTANCE = 360
+const PAUSE_MS = 600
+const HIDE_AFTER_MS = 2000
+
 export default function ScrollNudge({ active }) {
   const { scrollY } = useScroll()
   const [visible, setVisible] = useState(false)
   const [dismissed, setDismissed] = useState(false)
-  const last = useRef({ y: 0, time: 0 })
+  const last = useRef({ y: 0, time: 0, distance: 0 })
   const visibleRef = useRef(false)
   const idleTimer = useRef(null)
 
   useEffect(() => {
-    if (active) return undefined
     window.clearTimeout(idleTimer.current)
     visibleRef.current = false
     setVisible(false)
-    last.current = { y: scrollY.get(), time: performance.now() }
-    return undefined
+    last.current = { y: scrollY.get(), time: performance.now(), distance: 0 }
+    return () => window.clearTimeout(idleTimer.current)
   }, [active, scrollY])
 
-  useEffect(() => () => window.clearTimeout(idleTimer.current), [])
-
   useMotionValueEvent(scrollY, 'change', (y) => {
+    if (!active || dismissed) return
     const now = performance.now()
     const delta = Math.abs(y - last.current.y)
-    const elapsed = now - last.current.time
-    const speed = elapsed > 0 ? (delta / elapsed) * 1000 : 0
+    const distance = (now - last.current.time > PAUSE_MS ? 0 : last.current.distance) + delta
+    last.current = { y, time: now, distance }
 
-    if (active && !dismissed && delta > 5 && speed > 1100) {
+    if (!visibleRef.current && distance >= SCROLL_DISTANCE) {
       visibleRef.current = true
       setVisible(true)
     }
 
-    if (active && !dismissed && visibleRef.current) {
+    if (visibleRef.current) {
       window.clearTimeout(idleTimer.current)
       idleTimer.current = window.setTimeout(() => {
         visibleRef.current = false
         setVisible(false)
-      }, 180)
+      }, HIDE_AFTER_MS)
     }
 
-    last.current = { y, time: now }
   })
 
   const dismiss = () => {
