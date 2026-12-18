@@ -36,8 +36,11 @@ const Grid = forwardRef(function Grid(
       onGeo.current?.(r)
     }
     run()
-    window.addEventListener('resize', run)
-    return () => window.removeEventListener('resize', run)
+    // Locking page scroll can resize the grid without a window resize event.
+    const observer = new ResizeObserver(run)
+    observer.observe(tile.current.parentElement)
+    observer.observe(tile.current)
+    return () => observer.disconnect()
   }, [measure])
 
   useImperativeHandle(
