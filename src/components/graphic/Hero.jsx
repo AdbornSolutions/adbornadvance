@@ -25,7 +25,7 @@ export default function Hero({ title, handoff }) {
         {title}
       </motion.h1>
 
-      <Doodles />
+      <Doodles mobile={w < 768} />
       <DrawingPad />
     </section>
   )

@@ -226,3 +226,32 @@ button {
     display: none;
   }
 }
+
+@media (max-width: 767px) {
+  .graphic-pillars {
+    display: grid;
+    height: 100svh;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    gap: clamp(10px, 2svh, 24px);
+    padding: 5svh 5vw 4svh calc(44px + 5vw);
+  }
+  .graphic-pillars > :last-child {
+    width: min(100%, 36svh);
+    max-height: 36svh;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
+  .graphic-pillars {
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 8px 16px;
+    padding-block: 3svh;
+  }
+  .graphic-pillars > :last-child {
+    grid-area: 1 / 2 / 5 / 3;
+    width: 100%;
+    max-height: 90svh;
+  }
+}

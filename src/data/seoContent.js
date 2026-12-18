@@ -49,6 +49,7 @@ export const PROJECTS = [
   {
     id: "form-function",
     number: "01",
+    previewRatio: 391 / 167,
     name: "Form & Function",
     tagline: "Architecture | Interior | Landscape | Bespoke Design",
 
@@ -89,6 +90,7 @@ export const PROJECTS = [
   {
     id: "khandelwal-gift-mart",
     number: "02",
+    previewRatio: 533 / 354,
     name: "Khandelwal Gift Mart",
     tagline: "Gold Plated Gifts | Pure Silver | Corporate Gifting",
 

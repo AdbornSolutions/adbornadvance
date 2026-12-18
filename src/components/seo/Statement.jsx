@@ -50,12 +50,6 @@ export default function Statement() {
     offset: ['start start', 'end end'],
   })
 
-  const panelReveal = useTransform(
-    p,
-    [0, 0.18],
-    ['inset(18% 0 0 0)', 'inset(0% 0 0 0)']
-  )
-
   const descO = useTransform(p, DESC, [0, 1])
   const descY = useTransform(p, DESC, [24, 0])
 
@@ -66,16 +60,10 @@ export default function Statement() {
   return (
     <section
       ref={ref}
-      className="relative z-10 bg-[#f1f1f1]"
+      className="relative z-10 bg-white"
       style={{ height: `${100 + SCROLL}vh` }}
     >
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-[#f1f1f1]">
-
-        {/* Original white panel reveal on grey background */}
-        <motion.div
-          className="pointer-events-none absolute inset-0 z-0 bg-white"
-          style={{ clipPath: panelReveal }}
-        />
+      <div className="sticky top-0 flex min-h-svh items-start bg-white pt-12 md:pt-20">
 
         <Guides panel={false} />
 

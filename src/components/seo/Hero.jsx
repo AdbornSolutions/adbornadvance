@@ -72,6 +72,7 @@ const gridY = [...new Set(allNodes.map((n) => n[1]))]
 export default function Hero({ title, handoff }) {
   const { w, h } = useViewport()
   const t = pageTitleMetrics(w, h)
+  const compact = w < 768 || w < h
 
   const ref = useRef(null)
 
@@ -91,7 +92,7 @@ export default function Hero({ title, handoff }) {
       ref={ref}
       data-cursor-theme="dark"
       className="relative overflow-hidden bg-ink"
-      style={{ height: '100vh' }}
+      style={{ height: compact ? 'clamp(410px, 134vw, 860px)' : '100vh' }}
     >
       {/* Left rail */}
       <span
@@ -101,17 +102,17 @@ export default function Hero({ title, handoff }) {
 
       {/* Animated network */}
       <motion.div
-        className="absolute inset-0 max-md:opacity-60"
+        className="absolute inset-0"
         style={{
           scale,
           x,
           y,
-          transformOrigin: '84% 58%',
+          inset: compact ? '27% 4% 4% 15%' : undefined, transformOrigin: '84% 58%',
         }}
       >
         <svg
-          viewBox="0 0 1100 584"
-          preserveAspectRatio="xMidYMid slice"
+          viewBox={compact ? '574 10 535 590' : '0 0 1100 584'}
+          preserveAspectRatio={compact ? 'xMidYMid meet' : 'xMidYMid slice'}
           className="absolute inset-0 h-full w-full"
           fill="none"
           overflow="visible"
@@ -209,9 +210,9 @@ export default function Hero({ title, handoff }) {
       <motion.h1
         className="pointer-events-none absolute z-10 select-none whitespace-nowrap font-bold leading-none tracking-[-0.02em] text-white"
         style={{
-          left: t.left,
-          top: t.centerY,
-          fontSize: t.fontSize,
+          left: compact ? 44 + w * 0.05 : t.left,
+          top: compact ? '15%' : t.centerY,
+          fontSize: compact ? 'min(15vw, 104px)' : t.fontSize,
           y: titleY,
         }}
         initial={

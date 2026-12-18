@@ -24,7 +24,7 @@ function Pill({ phase, label, className = '' }) {
   return (
     <motion.span
       layout
-      className={`absolute z-10 inline-flex h-[clamp(20px,1.9vw,30px)] items-center justify-center rounded-full bg-white px-[0.9vw] text-[clamp(8px,0.72vw,12px)] font-semibold max-md:px-3 ${className}`}
+      className={`absolute z-10 inline-flex h-[clamp(20px,1.9vw,30px)] items-center justify-center rounded-full bg-white px-[0.9vw] text-[clamp(8px,0.72vw,12px)] font-semibold max-md:h-6 max-md:whitespace-nowrap max-md:px-2 max-md:text-[clamp(9px,2.5vw,12px)] ${className}`}
       style={{
         color: phase === 'press' ? '#2f6bff' : '#1b1819',
         minWidth: dots ? '3.6vw' : undefined,
@@ -69,7 +69,7 @@ function Pill({ phase, label, className = '' }) {
 function Card({ text, typing, bg, fg, className, style }) {
   return (
     <motion.div
-      className={`absolute flex flex-col p-[1.3vw] max-md:p-3 ${className}`}
+      className={`absolute flex flex-col p-[1.3vw] max-md:p-3 max-md:[--quote-size:clamp(14px,4vw,20px)] ${className}`}
       style={{ background: bg, color: fg, ...style }}
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
@@ -85,7 +85,7 @@ function Card({ text, typing, bg, fg, className, style }) {
         <svg
           aria-hidden="true"
           viewBox="0 0 100 100"
-          className="pointer-events-none absolute right-[8%] top-[23%] h-[42%] w-[24%] text-[#b8ee22] opacity-75"
+          className="pointer-events-none absolute right-[8%] top-[23%] h-[42%] w-[24%] max-md:top-auto max-md:bottom-2 max-md:left-3 max-md:h-[20%] text-[#b8ee22] opacity-75"
           fill="none"
           stroke="currentColor"
           strokeWidth="3"
@@ -99,8 +99,8 @@ function Card({ text, typing, bg, fg, className, style }) {
       )}
 
       <p
-        className="relative z-[1] mt-[1.1vw] max-w-[95%] font-bold leading-[1.12] tracking-[-0.025em] max-md:mt-3"
-        style={{ fontSize: 'clamp(14px,1.75vw,30px)' }}
+        className="relative z-[1] mt-[1.1vw] max-w-[95%] font-bold leading-[1.12] tracking-[-0.025em] max-md:mt-2 max-md:max-w-full"
+        style={{ fontSize: 'var(--quote-size, clamp(14px,1.75vw,30px))' }}
       >
         {text}
         {typing && (
@@ -195,8 +195,7 @@ export default function Hero({ title, handoff }) {
   return (
     <section
       data-cursor-theme="dark"
-      className="relative overflow-hidden bg-ink"
-      style={{ height: '100vh' }}
+      className="relative h-screen overflow-hidden bg-ink max-md:h-[clamp(540px,150vw,700px)]"
     >
       {/* Original guide lines */}
       <span
@@ -207,7 +206,7 @@ export default function Hero({ title, handoff }) {
       {['30%', '70%'].map((y, i) => (
         <motion.span
           key={y}
-          className="absolute left-[50px] right-0 h-px origin-left"
+          className="absolute left-[50px] right-0 h-px origin-left max-md:left-[44px]"
           style={{ top: y, background: GUIDE_DARK }}
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
@@ -220,7 +219,7 @@ export default function Hero({ title, handoff }) {
       ))}
 
       <span
-        className="absolute inset-y-0 left-[77%] w-px"
+        className="absolute inset-y-0 left-[77%] w-px max-md:left-[52%]"
         style={{ background: GUIDE_DARK }}
       />
 
@@ -231,7 +230,7 @@ export default function Hero({ title, handoff }) {
 
       {/* Top left quotation */}
       <motion.div
-        className="absolute left-[3.8vw] top-[5vh] text-white max-md:left-[60px]"
+        className="absolute left-[3.8vw] top-[5vh] text-white max-md:left-[60px] max-md:top-[6%]"
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{
@@ -247,7 +246,7 @@ export default function Hero({ title, handoff }) {
       <Pill
         phase={top.phase}
         label={META_HERO.pill}
-        className="left-[56%] top-[7%] max-md:left-[40%]"
+        className="left-[56%] top-[7%] max-md:left-[calc(26%+22px)] max-md:top-[20%] max-md:-translate-x-1/2"
       />
 
       <Card
@@ -255,16 +254,16 @@ export default function Hero({ title, handoff }) {
         typing={top.typing}
         bg="#f2d04b"
         fg="#1b1819"
-        className="left-[77%] right-0 top-0 h-[30%]"
+        className="left-[77%] right-0 top-0 h-[30%] max-md:left-[52%]"
       />
 
       {/* Main heading */}
       <motion.h1
         className="pointer-events-none absolute z-10 select-none whitespace-nowrap font-bold leading-none tracking-[-0.02em] text-white"
         style={{
-          left: t.left,
-          top: t.centerY,
-          fontSize: t.fontSize,
+          left: w < 768 ? 44 + w * 0.045 : t.left,
+          top: w < 768 ? '46%' : t.centerY,
+          fontSize: w < 768 ? 'min(12vw, 66px)' : t.fontSize,
           y: '-50%',
         }}
         initial={handoff ? false : { opacity: 0, filter: 'blur(8px)' }}
@@ -282,11 +281,11 @@ export default function Hero({ title, handoff }) {
       <Pill
         phase={bot.phase}
         label={META_HERO.pill}
-        className="left-[54%] top-[63%] -translate-x-1/2 max-md:left-[60%]"
+        className="left-[54%] top-[63%] -translate-x-1/2 max-md:left-[52%] max-md:top-[60%]"
       />
 
       {/* Bottom left hand-drawn chart */}
-      <div className="absolute left-[16%] top-[70%] h-[30%] w-[38%] max-md:left-[60px] max-md:w-[40%]">
+      <div className="absolute left-[16%] top-[70%] h-[30%] w-[38%] max-md:left-auto max-md:right-[48%] max-md:top-auto max-md:bottom-0 max-md:w-[min(210px,calc(52%-52px))] max-md:h-[min(30%,calc(52vw-52px))]">
         <Sketch />
 
         <span className="absolute bottom-0 left-[58%] h-[48%] w-[26%] bg-[#b8ee22]" />
@@ -303,7 +302,7 @@ export default function Hero({ title, handoff }) {
 
       {/* Bottom right quotation */}
       <motion.div
-        className="absolute bottom-[3%] right-[6%] text-white"
+        className="absolute bottom-[3%] right-[6%] text-white max-md:hidden"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}

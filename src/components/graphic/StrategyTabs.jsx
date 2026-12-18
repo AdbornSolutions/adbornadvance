@@ -36,7 +36,7 @@ export default function StrategyTabs() {
 
         <div className="mt-8 md:mt-16" role="tablist" aria-label="Graphic design categories">
           <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 border-b border-white/30">
-            <div className="flex min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 max-lg:basis-full max-lg:justify-between max-lg:gap-2 max-sm:text-[clamp(11px,3.5vw,14px)]">
               {tabs.map((item, i) => (
                 <button
                   key={item.label}
@@ -46,7 +46,7 @@ export default function StrategyTabs() {
                   aria-selected={i === tab}
                   aria-controls="graphic-tab-panel"
                   onClick={() => pick(i)}
-                  className="relative min-w-0 flex-1 px-2 py-4 text-left text-xs font-semibold transition-colors duration-300 sm:px-5 sm:py-5 sm:text-sm md:flex-none md:text-base"
+                  className="relative min-w-0 flex-1 px-2 py-4 text-left text-xs font-semibold transition-colors duration-300 sm:px-5 sm:py-5 sm:text-sm max-lg:flex-none max-lg:px-0 max-lg:whitespace-nowrap md:flex-none md:text-base"
                   style={{ color: i === tab ? '#fff' : 'rgba(255,255,255,0.58)' }}
                 >
                   {item.label}
@@ -58,7 +58,7 @@ export default function StrategyTabs() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2 pb-3" aria-label="Showcase image">
+            <div className="ml-auto flex items-center gap-2 pb-3" aria-label="Showcase image">
               {cur.images.map((_, i) => (
                 <button
                   key={i}

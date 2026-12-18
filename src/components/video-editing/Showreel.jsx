@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
+import { useViewport } from '../../hooks/useViewport'
 import { EASE_OUT } from '../../lib/layout'
 import Guides from './Guides'
 import { FEATURED_WORK } from './content'
@@ -55,6 +56,60 @@ function Clip({ v, off, active, onPick }) {
 }
 
 export default function Showreel() {
+  const { w, h } = useViewport()
+  return w < 768 || (h < 500 && w < 1024) ? <MobileReels /> : <DesktopShowreel />
+}
+
+function MobileReels() {
+  const track = useRef(null)
+  const visible = useInView(track, { amount: 0.5 })
+  const [index, setIndex] = useState(0)
+  const count = FEATURED_WORK.length
+
+  useEffect(() => {
+    const video = track.current.children[index].querySelector('video')
+    if (visible) video.play().catch(() => {})
+    return () => video.pause()
+  }, [index, visible])
+
+  const move = (step) => {
+    const el = track.current
+    const next = (index + step + count) % count
+    el.scrollTo({ left: next * el.clientWidth, behavior: Math.abs(next - index) > 1 ? 'instant' : 'smooth' })
+  }
+
+  return (
+    <section id="showreel" aria-label="Video reels" className="relative z-10 bg-[#f7f5f3] py-3 pl-[52px] pr-2">
+      <div
+        ref={track}
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+        onScroll={({ currentTarget: el }) => {
+          const next = Math.round(el.scrollLeft / el.clientWidth)
+          if (next >= 0 && next < count) setIndex(next)
+        }}
+      >
+        {FEATURED_WORK.map((v, i) => (
+          <div key={v.id} className="grid w-full shrink-0 snap-center snap-always grid-cols-1 place-items-center">
+            <video
+              src={v.preview}
+              aria-label={v.client}
+              className="aspect-[9/16] w-full max-w-[calc((100svh-88px)*0.5625)] rounded-xl bg-black object-contain"
+              muted playsInline controls preload="metadata"
+              onEnded={() => { if (i === index) move(1) }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center justify-between text-center text-brand">
+        <button type="button" className="size-11 shrink-0" aria-label="Previous reel" onClick={() => move(-1)}>←</button>
+        <span aria-live="polite" className="text-sm font-bold">{FEATURED_WORK[index].client}</span>
+        <button type="button" className="size-11 shrink-0" aria-label="Next reel" onClick={() => move(1)}>→</button>
+      </div>
+    </section>
+  )
+}
+
+function DesktopShowreel() {
   const n = FEATURED_WORK.length
   const [c, setC] = useState(0)
   const [hold, setHold] = useState(false)
